@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>All In One Game App - Zero-Risk 10% Commission Engine</title>
+    
+    <!-- MAIN APP STYLES -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Teko:wght@500&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+        
+        :root {
+            --header-height: 55px;
+        }
+
+        html, body {
+            height: 100%;
+            width: 100%;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #0a0a1a;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #main-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 15px;
+            background-color: #0e0d1d;
+            border-bottom: 2px solid #2d2c41;
+            flex-shrink: 0;
+            z-index: 1000;
+            height: var(--header-height);
+            box-sizing: border-box;
+        }
+
+        #back-to-menu {
+            font-size: 1.8em;
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 0;
+            margin-right: 10px;
+        }
+
+        #header-message {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.15em;
+            font-weight: 700;
+            color: #ffc107;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.5);
+        }
+
+        #main-wallet {
+            font-size: 1em;
+            font-weight: bold;
+            background-color: #232239;
+            border: 1px solid #3d3b5a;
+            padding: 6px 14px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #fff;
+        }
+
+        #app-container {
+            flex-grow: 1;
+            overflow: hidden;
+            position: relative;
+            height: calc(100% - var(--header-height));
+        }
+        
+        #game-selection-screen {
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 20px;
+            overflow-y: auto;
+            height: 100%;
+            box-sizing: border-box;
+        }
+
+        .game-card {
+            background: linear-gradient(145deg, #2a2a40, #1a1a2e);
+            border: 1px solid #4a4a70;
+            border-radius: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            aspect-ratio: 1 / 1;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            text-decoration: none;
+            color: white;
+        }
+        .game-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+        }
+        .game-logo {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .game-name {
+            font-weight: 600;
+            text-align: center;
+        }
+
+        #game-view {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #0a0a1a;
+        }
+
+        .game-wrapper {
+            width: 100%;
+            height: 100%;
+            display: flex; 
+            justify-content: center;
+            align-items: center;
+            padding: 5px;
+            box-sizing: border-box;
+        }
+
+        .game-instance-container {
+             width: 100%;
+             max-width: 450px;
+             height: 100%;
+             max-height: 100%;
+             display: flex;
+             flex-direction: column;
+             overflow-y: auto;
+             overflow-x: hidden;
+             border-radius: 15px;
+             box-shadow: 0 5px 20px rgba(0,0,0,0.4);
+        }
+        .game-instance-container::-webkit-scrollbar {
+            width: 0;
+            height: 0;
+        }
+
+    </style>
+
+    <!-- ALL GAME STYLES -->
+    <style>
+        /* --- AVIATOR STYLES --- */
+        #aviator-container .game-instance-container { background: #1a1a2e; border: 1px solid #4a4a70; text-align: center; }
+        #aviator-container #game-screen { position: relative; width: 100%; height: 220px; overflow: hidden; border-top-left-radius: 15px; border-top-right-radius: 15px; flex-shrink: 0; }
+        #aviator-container #game-canvas { background: radial-gradient(ellipse at bottom, #1b2735 0%, #090a0f 100%); width: 100%; height: 100%; position: absolute; top: 0; left: 0; }
+        #aviator-container #multiplier { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-family: 'Teko', sans-serif; font-size: 5em; font-weight: 500; color: #fff; text-shadow: 0 0 10px #ff00ff, 0 0 20px #ff00ff, 0 0 30px #00ffff; opacity: 0; transition: opacity 0.3s; }
+        #aviator-container #history { background-color: rgba(0,0,0,0.2); padding: 5px; display: flex; justify-content: center; gap: 8px; border-bottom: 1px solid #4a4a70; flex-shrink: 0; }
+        #aviator-container .history-item { background: rgba(255,255,255,0.1); padding: 2px 6px; border-radius: 5px; font-size: 0.8em; }
+        #aviator-container .controls-panel { padding: 15px; background: #161625; border-bottom-left-radius: 15px; border-bottom-right-radius: 15px; }
+        #aviator-container #last-crash-info { font-size: 1em; margin-top: 10px; margin-bottom: 10px; color: #f0f0f0; font-weight: bold; display: none; }
+        #aviator-container .auto-bet-section { margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        #aviator-container .auto-controls-row { display: flex; justify-content: center; align-items: center; gap: 15px; margin-bottom: 10px; font-size: 1em; }
+        #aviator-container .auto-controls-item { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+        #aviator-container .auto-controls-item input[type="checkbox"] { transform: scale(1.4); accent-color: #ffc107; cursor: pointer; }
+        #aviator-container .auto-controls-item label { cursor: pointer; }
+        #aviator-container .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        #aviator-container input[type="number"] { background: #2a2a3e; border: 1px solid #4a4a70; color: white; padding: 12px; border-radius: 8px; text-align: center; font-size: 1em; }
+        #aviator-container #betAmount { grid-column: span 2; }
+        #aviator-container #autoCashOutMultiplierInput { width: 80px; }
+        #aviator-container button { padding: 15px; border-radius: 88px; border: none; font-size: 1.2em; font-weight: bold; cursor: pointer; transition: all 0.2s; grid-column: span 2; }
+        #aviator-container #betBtn { background: linear-gradient(145deg, #ffc107, #ff8f00); color: #000; }
+        #aviator-container #cashOutBtn { background: linear-gradient(145deg, #4caf50, #2e8b57); color: white; }
+        #aviator-container button:disabled, #aviator-container input:disabled { background: #555; color: #888; cursor: not-allowed; opacity: 0.7; }
+        #aviator-container button:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+
+        /* --- COLOR PREDICTION STYLES --- */
+        #color-prediction-container { --green: #4caf50; --violet: #9c27b0; --red: #f44336; --dark-bg: #121212; --light-bg: #1e1e1e; --card-bg: #2a2a2a; --text-primary: #ffffff; --text-secondary: #b0b0b0; --accent: #03dac6; }
+        #color-prediction-container .game-instance-container { background-color: var(--light-bg); }
+        #color-prediction-container .main-content { padding: 20px; text-align: center; position: relative; }
+        #color-prediction-container #period-id { color: var(--text-secondary); font-size: 0.9em; margin-bottom: 10px; }
+        #color-prediction-container #timer-container { position: relative; width: 150px; height: 150px; margin: 0 auto 15px; }
+        #color-prediction-container #timer-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        #color-prediction-container #status-timer { font-size: 2.8em; font-weight: 700; letter-spacing: 2px; line-height: 150px; }
+        #color-prediction-container #result-display { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0); width: 130px; height: 130px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.5em; font-weight: 600; transition: transform 0.4s ease, background-color 0.4s ease; box-shadow: 0 0 20px rgba(0,0,0,0.5); }
+        #color-prediction-container .betting-controls { background-color: var(--card-bg); padding: 20px; border-top: 1px solid #444; border-radius: 0 0 15px 15px;}
+        #color-prediction-container #active-bet-display { color: var(--accent); min-height: 20px; margin-bottom: 10px; font-weight: 600; }
+        #color-prediction-container .bet-amount-section { margin-bottom: 15px; }
+        #color-prediction-container #betAmount { width: 100%; padding: 12px; background-color: var(--light-bg); border: 1px solid #555; border-radius: 8px; color: var(--text-primary); font-size: 1em; text-align: center; box-sizing: border-box; }
+        #color-prediction-container .preset-bets { display: flex; justify-content: space-between; margin-top: 10px; }
+        #color-prediction-container .preset-bet { background-color: #444; color: var(--text-primary); border: none; border-radius: 8px; padding: 8px 12px; cursor: pointer; flex-grow: 1; margin: 0 4px; }
+        #color-prediction-container .color-buttons { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+        #color-prediction-container .color-btn { padding: 15px; border: none; border-radius: 10px; color: white; font-size: 1.1em; font-weight: 600; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; }
+        #color-prediction-container .color-btn:not(:disabled):hover { transform: translateY(-3px); box-shadow: 0 4px 15px rgba(0,0,0,0.4); }
+        #color-prediction-container .color-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        #color-prediction-container #btn-green { background-color: var(--green); } #color-prediction-container #btn-violet { background-color: var(--violet); } #color-prediction-container #btn-red { background-color: var(--red); }
+        #color-prediction-container .history-container { padding: 15px; text-align: center; background-color: var(--card-bg); border-top: 1px solid #444; }
+        #color-prediction-container .history-title { font-size: 0.9em; color: var(--text-secondary); margin-bottom: 10px; }
+        #color-prediction-container #history { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+        #color-prediction-container .history-dot { width: 15px; height: 15px; border-radius: 50%; }
+
+        /* --- DRAGON TIGER STYLES --- */
+        #dragon-tiger-container { --table-green: #28643c; --border-gold: #FFD700; --dark-bg: #1a1a1a; --text-light: #ffffff; --text-dark: #222222; --red: #d32f2f; --blue: #1976d2; }
+        #dragon-tiger-container .game-instance-container { background-color: #222; }
+        #dragon-tiger-container #game-table { background: radial-gradient(ellipse at center, #3a8253 0%, #28643c 100%); min-height: 280px; position: relative; display: flex; justify-content: space-around; align-items: center; padding-top: 20px; border-bottom: 5px solid #a07d1a; flex-shrink: 0; }
+        #dragon-tiger-container .card-placeholder { width: 90px; height: 126px; position: relative; perspective: 1000px; z-index: 10; }
+        #dragon-tiger-container .card { width: 100%; height: 100%; position: absolute; transform-style: preserve-3d; transition: transform 0.6s, box-shadow 0.3s, opacity 0.3s; transform: translateY(-300px); }
+        #dragon-tiger-container .card.dealt { transform: translateY(0); }
+        #dragon-tiger-container .card.is-flipped { transform: translateY(0) rotateY(0deg); }
+        #dragon-tiger-container .card.winner { transform: translateY(0) rotateY(0deg) scale(1.1); box-shadow: 0 0 20px var(--border-gold); }
+        #dragon-tiger-container .card.loser { opacity: 0.6; }
+        #dragon-tiger-container .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 6px; box-shadow: 0 4px 8px rgba(0,0,0,0.3); display: flex; justify-content: center; align-items: center; flex-direction: column; }
+        #dragon-tiger-container .card-back { background: linear-gradient(135deg, #6d0000, #b40000); border: 2px solid #ffacac; }
+        #dragon-tiger-container .card-front { background-color: #f8f8f8; color: var(--text-dark); font-size: 2.2em; font-weight: 700; box-shadow: inset 0 0 5px rgba(0,0,0,0.2); transform: rotateY(180deg); }
+        #dragon-tiger-container .card.is-flipped .card-front { transform: rotateY(0deg); }
+        #dragon-tiger-container .card.is-flipped .card-back { transform: rotateY(180deg); }
+        #dragon-tiger-container .card-suit { font-size: 0.7em; }
+        #dragon-tiger-container .betting-area { position: absolute; bottom: 20px; border: 3px solid rgba(255,255,255,0.4); border-radius: 10px; min-width: 100px; text-align: center; transition: all 0.3s ease; }
+        #dragon-tiger-container .betting-area.winner { border-color: var(--border-gold); animation: dt-winner-pulse 1s infinite; }
+        @keyframes dt-winner-pulse { 0%, 100% { box-shadow: 0 0 15px var(--border-gold); } 50% { box-shadow: 0 0 30px var(--border-gold); } }
+        #dragon-tiger-container .area-title { background: rgba(0,0,0,0.4); padding: 2px 0; border-radius: 6px 6px 0 0; }
+        #dragon-tiger-container .bet-display { color: var(--border-gold); font-weight: bold; min-height: 24px; padding-top: 5px; }
+        #dragon-tiger-container #dragon-area { left: 15px; } #dragon-tiger-container #tiger-area { right: 15px; } #dragon-tiger-container #tie-area { left: 50%; transform: translateX(-50%); }
+        #dragon-tiger-container #status-display { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background-color: rgba(0,0,0,0.6); padding: 8px 15px; border-radius: 20px; font-size: 1.1em; font-weight: 700; z-index: 20; }
+        #dragon-tiger-container .controls-panel { padding: 15px; background-color: #2c2c2c; border-radius: 0 0 15px 15px; }
+        #dragon-tiger-container .chip-selection { display: flex; justify-content: space-around; margin-bottom: 15px; }
+        #dragon-tiger-container .chip { width: 45px; height: 45px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; cursor: pointer; border: 3px solid #888; transition: all 0.2s; position: relative; }
+        #dragon-tiger-container .chip.selected { border-color: var(--border-gold); transform: scale(1.1); }
+        #dragon-tiger-container .chip span { font-size: 0.9em; }
+        #dragon-tiger-container .chip-1 { background-color: #e91e63; } #dragon-tiger-container .chip-10 { background-color: #1976d2; } #dragon-tiger-container .chip-100 { background-color: #555; } #dragon-tiger-container .chip-500 { background-color: #28643c; } #dragon-tiger-container .chip-1000 { background-color: #c9a438; color: #333; }
+        #dragon-tiger-container .betting-buttons { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+        #dragon-tiger-container .bet-btn { padding: 12px 0; border: none; border-radius: 8px; color: white; font-size: 1em; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+        #dragon-tiger-container .bet-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        #dragon-tiger-container #btn-dragon { background-color: var(--blue); grid-column: 1 / 3; } #dragon-tiger-container #btn-tiger { background-color: var(--red); grid-column: 3 / 5; }
+        #dragon-tiger-container #btn-tie { background-color: var(--table-green); grid-column: 1 / 3; } #dragon-tiger-container #btn-rebet { background-color: #6a1b9a; grid-column: 3 / 5; }
+        #dragon-tiger-container #history-container { padding: 10px; background: #333; display: grid; grid-template-columns: repeat(auto-fill, minmax(24px, 1fr)); gap: 5px; min-height: 60px;}
+        #dragon-tiger-container .history-item { width: 24px; height: 24px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; }
+
+        /* --- BOTTLE ALIGN STYLES --- */
+        #bottle-align-container { --bg-color: #0d0d1a; --container-bg: linear-gradient(145deg, #2a2a40, #1a1a2e); --border-color: #4a4a70; --text-color: #fff; --primary-color: #ffc107; --success-color: #4caf50; --lose-color: #f44336; --button-start: #2196F3; --button-stop: #e91e63; --bottle-glass-color: #4682B4; --bottle-glass-highlight: #6A5ACD; --cork-color: #d2b48c; --cork-darker: #a07f4c; }
+        #bottle-align-container .game-instance-container { background: var(--container-bg); border: 1px solid var(--border-color); text-align: center; padding: 20px; display: flex; flex-direction: column; gap: 15px; justify-content: space-around; }
+        #bottle-align-container #game-screen { height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center; background-color: #111; border-radius: 10px; position: relative; overflow: hidden; padding: 20px 0; }
+        #bottle-align-container #bottle-display { width: 80%; max-width: 250px; height: 180px; position: relative; margin: 0 auto; }
+        #bottle-align-container #bottle-base-container { position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 90px; height: 160px; display: flex; flex-direction: column-reverse; align-items: center; z-index: 3; }
+        #bottle-align-container #bottle-body { width: 100%; height: 120px; background: linear-gradient(to bottom, var(--bottle-glass-highlight), var(--bottle-glass-color)); border-radius: 10px 10px 50px 50px; border: 2px solid #5a4b9c; border-top: none; box-shadow: inset 0 0 15px rgba(0,0,0,0.5), 0 5px 15px rgba(0,0,0,0.3); }
+        #bottle-align-container #bottle-neck { width: 50px; height: 40px; background: linear-gradient(to top, var(--bottle-glass-highlight), var(--bottle-glass-color)); border-radius: 5px 5px 0 0; border: 2px solid #5a4b9c; border-bottom: none; box-shadow: 0 0 0 transparent; transition: box-shadow 0.3s ease-out; position: relative; }
+        #bottle-align-container #bottle-neck.active-target { box-shadow: 0 0 15px var(--primary-color), 0 0 25px var(--primary-color); }
+        #bottle-align-container #bottle-cap-track { position: absolute; top: -20px; left: 0; width: 100%; height: 42px; display: flex; align-items: center; justify-content: flex-start; z-index: 5; }
+        #bottle-align-container #bottle-cap { position: absolute; left: 0; width: 50px; height: 42px; background: linear-gradient(to bottom, var(--cork-color), var(--cork-darker)); border-radius: 8px 8px 0 0; border: 2px solid var(--cork-darker); box-shadow: 0 0 10px rgba(0,0,0,0.5); }
+        #bottle-align-container #timer-display { font-size: 2em; font-family: 'Teko', sans-serif; color: var(--primary-color); margin-top: 10px; min-height: 30px; }
+        #bottle-align-container #result-display { font-family: 'Teko', sans-serif; font-size: 2.8em; min-height: 50px; margin-top: 15px; }
+        #bottle-align-container .controls-panel { background: rgba(0,0,0,0.2); padding: 15px; border-radius: 10px; display: flex; flex-direction: column; gap: 15px; }
+        #bottle-align-container .input-group { display: flex; align-items: center; gap: 10px; }
+        #bottle-align-container .input-group input { background: #2a2a3e; border: 1px solid var(--border-color); color: white; padding: 12px; border-radius: 8px; text-align: center; font-size: 1.1em; width: 100%; }
+        #bottle-align-container button { padding: 15px 10px; border-radius: 8px; border: none; font-size: 1.2em; font-weight: bold; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 8px rgba(0,0,0,0.3); }
+        #bottle-align-container button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,0.4); }
+        #bottle-align-container #startGameBtn { background: var(--button-start); color: white; }
+        #bottle-align-container #stopGameBtn { background: var(--button-stop); color: white; }
+        #bottle-align-container button.disabled { background: #555; color: #888; cursor: not-allowed; opacity: 0.7; transform: none; box-shadow: 0 4px 8px rgba(0,0,0,0.3); }
+
+        /* --- MATKA STYLES --- */
+        #matka-container { --bg-primary: #2c3e50; --bg-secondary: #34495e; --card-bg: #4a6572; --accent-primary: #ecf0f1; --accent-secondary: #f1c40f; --green: #2ecc71; --red: #e74c3c; }
+        #matka-container .game-instance-container { background-color: var(--bg-secondary); }
+        #matka-container .result-panel { text-align: center; padding: 15px; background-color: var(--bg-primary); }
+        #matka-container #status-display { font-size: 1.8em; font-weight: 600; min-height: 30px; margin-bottom: 10px; color: var(--accent-secondary); }
+        #matka-container #result-display { font-size: 3em; font-weight: 600; letter-spacing: 5px; min-height: 50px; }
+        #matka-container .main-content { padding: 15px; }
+        #matka-container .betting-section { background-color: var(--card-bg); border-radius: 10px; padding: 15px; margin-bottom: 15px; }
+        #matka-container h3 { margin: 0 0 15px 0; text-align: center; font-size: 1.8em; letter-spacing: 1px; }
+        #matka-container .number-pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 15px; }
+        #matka-container .num-btn { background: var(--bg-secondary); border: 2px solid transparent; color: var(--accent-primary); padding: 10px 0; border-radius: 8px; font-size: 1.8em; cursor: pointer; transition: all 0.2s; }
+        #matka-container .num-btn.highlight-win { border-color: var(--green); animation: m-pulse-green 1s infinite; }
+        @keyframes m-pulse-green { 0% { box-shadow: 0 0 0 0 var(--green); } 70% { box-shadow: 0 0 15px 10px rgba(46, 204, 113, 0); } 100% { box-shadow: 0 0 0 0 rgba(46, 204, 113, 0); } }
+        #matka-container .jodi-bet-area { display: flex; gap: 10px; margin-bottom: 15px; }
+        #matka-container #jodi-input { flex-grow: 1; background-color: var(--bg-secondary); border: 1px solid #7f8c8d; color: var(--accent-primary); padding: 10px; border-radius: 8px; font-size: 1.5em; text-align: center; width: 50%; }
+        #matka-container #jodi-bet-btn { background: var(--accent-secondary); color: var(--bg-primary); border: none; padding: 10px 20px; font-size: 1.5em; font-weight: 600; border-radius: 8px; cursor: pointer; }
+        #matka-container .amount-area { display: flex; align-items: center; justify-content: center; gap: 10px; }
+        #matka-container .amount-area label { font-size: 1.5em; }
+        #matka-container #betAmount { background-color: var(--bg-secondary); border: 1px solid #7f8c8d; color: var(--accent-primary); padding: 10px; border-radius: 8px; font-size: 1.5em; text-align: center; width: 100px; }
+        #matka-container .bet-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        #matka-container #my-bets-list { list-style: none; padding: 0; margin: 0; max-height: 120px; overflow-y: auto; }
+        #matka-container #my-bets-list li { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; padding: 10px; border-radius: 5px; margin-bottom: 5px; background: var(--bg-secondary); font-size: 1.4em; transition: all 0.5s; }
+        #matka-container .bet-info { font-weight: 600; }
+        #matka-container .bet-status { font-weight: 600; font-size: 1.1em; }
+        #matka-container .bet-status.won { color: var(--green); }
+        #matka-container .bet-status.lost { color: var(--red); }
+        #matka-container .bet-payout { font-weight: 600; color: var(--green); }
+        #matka-container li.won { background-color: #27ae60; color: #fff; }
+        #matka-container li.lost { background-color: #c0392b; color: #fff; opacity: 0.8; }
+
+        /* --- MINES STYLES --- */
+        #mines-container { --bg-color: #0a0a1a; --container-bg: #1a1a2e; --border-color: #4a4a70; --text-color: #fff; --primary-color: #ffc107; --success-color: #4caf50; --danger-color: #f44336; }
+        #mines-container .game-instance-container { background: var(--container-bg); border: 1px solid var(--border-color); text-align: center; padding: 15px; display: flex; flex-direction: column; gap: 12px; }
+        #mines-container #game-board { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; width: 100%; max-width: 380px; margin: 0 auto; aspect-ratio: 1 / 1; }
+        #mines-container .tile { background: linear-gradient(145deg, #2c2c44, #1a1a2e); border-radius: 8px; cursor: pointer; transition: transform 0.3s, box-shadow 0.3s; font-size: 2.2em; display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 10px rgba(0,0,0,0.3); perspective: 1000px; }
+        #mines-container .tile-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; }
+        #mines-container .tile.flipped .tile-inner { transform: rotateY(180deg); }
+        #mines-container .tile-front, #mines-container .tile-back { position: absolute; width: 100%; height: 100%; -webkit-backface-visibility: hidden; backface-visibility: hidden; border-radius: 8px; display: flex; justify-content: center; align-items: center; }
+        #mines-container .tile-front { background: linear-gradient(145deg, #2c2c44, #1a1a2e); }
+        #mines-container .tile-back { background: #3a3a5e; transform: rotateY(180deg); }
+        #mines-container .tile.mine .tile-back { background-color: #5a2a2a; }
+        #mines-container .tile.gem .tile-back { background-color: #2a5a3a; }
+        #mines-container #profit-info { font-family: 'Teko', sans-serif; font-size: 2.3em; color: var(--primary-color); min-height: 50px; }
+        #mines-container .controls-panel { background: #161625; padding: 15px; border-radius: 10px; display: flex; flex-direction: column; gap: 15px; }
+        #mines-container .input-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        #mines-container .input-group label { text-align: left; align-self: center; color: #ccc; }
+        #mines-container .input-group input[type="number"] { background: #2a2a3e; border: 1px solid var(--border-color); color: white; padding: 10px; border-radius: 8px; text-align: center; font-size: 1em; }
+        #mines-container #mine-count-display { font-weight: bold; color: var(--primary-color); }
+        #mines-container #mine-count-slider { width: 100%; grid-column: span 2; }
+        #mines-container #betBtn { padding: 15px; border-radius: 8px; border: none; font-size: 1.5em; font-weight: bold; cursor: pointer; transition: all 0.2s; width: 100%; }
+        #mines-container #betBtn.bet { background: var(--primary-color); color: #000; }
+        #mines-container #betBtn.cashout { background: var(--success-color); color: var(--text-color); }
+        #mines-container #betBtn:disabled { background: #555; color: #888; cursor: not-allowed; }
+
+        /* --- COIN TOSS STYLES --- */
+        #coin-toss-container { --bg-color: #0d0d1a; --container-bg: linear-gradient(145deg, #2a2a40, #1a1a2e); --border-color: #4a4a70; --text-color: #fff; --primary-color: #ffc107; --success-color: #4caf50; --lose-color: #f44336; }
+        #coin-toss-container .game-instance-container { background: var(--container-bg); border: 1px solid var(--border-color); text-align: center; padding: 20px; display: flex; flex-direction: column; gap: 15px; justify-content: space-around; }
+        #coin-toss-container #game-screen { min-height: 200px; display: flex; flex-direction: column; justify-content: center; align-items: center; perspective: 1000px; }
+        #coin-toss-container #coin-wrapper { animation: ct-flip-arc 1.2s cubic-bezier(0.25, 1, 0.5, 1) forwards; transform-style: preserve-3d; }
+        @keyframes ct-flip-arc { 0% { transform: translateY(0) scale(1) rotateY(0); } 50% { transform: translateY(-80px) scale(1.2) rotateY(1800deg); } 100% { transform: translateY(0) scale(1) rotateY(3600deg); } }
+        #coin-toss-container #coin { width: 130px; height: 130px; position: relative; transform-style: preserve-3d; transition: transform 0.5s ease-out; }
+        #coin-toss-container .coin-face { position: absolute; width: 100%; height: 100%; border-radius: 50%; backface-visibility: hidden; display: flex; justify-content: center; align-items: center; font-size: 2.2em; font-weight: bold; background-image: radial-gradient(circle at 50% 50%, #fff2a8, #daa520, #b8860b); box-shadow: inset 0 0 20px rgba(0,0,0,0.4), 0 5px 15px rgba(0,0,0,0.6); border: 4px solid #b8860b; color: #4a2c00; text-shadow: 1px 1px 2px rgba(255,255,255,0.3); }
+        #coin-toss-container #coin-heads { transform: translateZ(3px); }
+        #coin-toss-container #coin-tails { transform: rotateY(180deg) translateZ(3px); }
+        #coin-toss-container #result-display { font-family: 'Teko', sans-serif; font-size: 2.8em; min-height: 50px; margin-top: 15px; }
+        #coin-toss-container #bet-setup { background: rgba(0,0,0,0.2); padding: 15px; border-radius: 10px; display: flex; flex-direction: column; gap: 15px; }
+        #coin-toss-container .input-group { display: flex; align-items: center; gap: 10px; }
+        #coin-toss-container .input-group input { background: #2a2a3e; border: 1px solid var(--border-color); color: white; padding: 12px; border-radius: 8px; text-align: center; font-size: 1.1em; width: 100%; }
+        #coin-toss-container #current-winnings-display { font-size: 1.5em; width: 100%; color: var(--success-color); font-weight: bold; padding: 10px; }
+        #coin-toss-container #bet-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        #coin-toss-container button { padding: 15px 10px; border-radius: 8px; border: none; font-size: 1.2em; font-weight: bold; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 8px rgba(0,0,0,0.3); }
+        #coin-toss-container button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,0.4); }
+        #coin-toss-container #headsBtn, #coin-toss-container #tailsBtn { background: var(--primary-color); color: #000; }
+        #coin-toss-container #cashOutBtn { background: var(--success-color); color: white; grid-column: span 2; }
+        #coin-toss-container button.disabled { background: #555; color: #888; cursor: not-allowed; opacity: 0.7; transform: none; box-shadow: 0 4px 8px rgba(0,0,0,0.3); }
+
+        /* --- ROULETTE STYLES --- */
+        #roulette-container .game-instance-container { background: #1a1a2e; border: 1px solid #4a4a70; text-align: center; }
+        #roulette-container #roulette-wheel-wrapper { position: relative; width: 220px; height: 220px; margin: 15px auto; }
+        #roulette-container #wheel-canvas { width: 100%; height: 100%; }
+        #roulette-container #roulette-pointer { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 20px solid #ffc107; z-index: 10; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
+        #roulette-container #result-display { font-family: 'Teko', sans-serif; font-size: 2.2em; min-height: 40px; margin-top: 10px; color: #ffc107; }
+        #roulette-container .betting-controls { background-color: #161625; padding: 15px; border-radius: 0 0 15px 15px; border-top: 1px solid #4a4a70; }
+        #roulette-container #active-bet-display { color: #03dac6; min-height: 20px; margin-bottom: 10px; font-weight: 600; }
+        #roulette-container .color-buttons { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 10px; }
+        #roulette-container .color-btn { padding: 12px; border: none; border-radius: 8px; color: white; font-weight: bold; cursor: pointer; transition: transform 0.2s; }
+        #roulette-container #btn-red { background: #d32f2f; }
+        #roulette-container #btn-black { background: #111; border: 1px solid #4a4a70; }
+        #roulette-container #btn-green { background: #2e7d32; }
+        #roulette-container .color-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        /* --- 7 UP DOWN STYLES --- */
+        #seven-up-down-container .game-instance-container { background: #1a1a2e; border: 1px solid #4a4a70; text-align: center; }
+        #seven-up-down-container #game-screen { background: radial-gradient(circle, #2d3748 0%, #1a202c 100%); padding: 25px 15px; border-radius: 15px 15px 0 0; }
+        #seven-up-down-container .dice-area { display: flex; justify-content: center; gap: 25px; margin: 15px 0; }
+        #seven-up-down-container .die { width: 65px; height: 65px; background: #fff; color: #2d3748; border-radius: 12px; display: flex; justify-content: center; align-items: center; font-size: 2.5em; font-weight: bold; box-shadow: 0 6px 16px rgba(0,0,0,0.4), inset 0 -4px 8px rgba(0,0,0,0.15); transition: transform 0.1s ease; }
+        #seven-up-down-container #status-display { font-size: 1.3em; font-weight: bold; min-height: 30px; margin-bottom: 10px; color: #fff; }
+        #seven-up-down-container #result-display { font-family: 'Teko', sans-serif; font-size: 2.5em; min-height: 40px; color: #ffc107; }
+        #seven-up-down-container .betting-controls { background-color: #161625; padding: 15px; border-top: 1px solid #4a4a70; }
+        #seven-up-down-container .bet-zones { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 10px; }
+        #seven-up-down-container .zone-btn { padding: 14px 5px; border: none; border-radius: 8px; color: white; font-weight: bold; cursor: pointer; transition: transform 0.2s; }
+        #seven-up-down-container #zone-down { background: linear-gradient(135deg, #1e3c72, #2a5298); }
+        #seven-up-down-container #zone-seven { background: linear-gradient(135deg, #f12711, #f5af19); color: #000; }
+        #seven-up-down-container #zone-up { background: linear-gradient(135deg, #cb2d3e, #ef473a); }
+        #seven-up-down-container .zone-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        #seven-up-down-container #active-bet-display { color: #03dac6; min-height: 20px; font-weight: 600; margin-bottom: 10px; }
+
+        /* --- PLINKO STYLES --- */
+        #plinko-container .game-instance-container { background: #1a1a2e; border: 1px solid #4a4a70; text-align: center; }
+        #plinko-container #game-screen { background: #0c0f1d; padding: 10px; border-radius: 15px 15px 0 0; position: relative; }
+        #plinko-container #plinko-canvas { width: 100%; height: 260px; display: block; border-radius: 10px; background: #0c0f1d; }
+        #plinko-container #result-display { font-family: 'Teko', sans-serif; font-size: 2.2em; min-height: 35px; color: #ffc107; margin-top: 5px; }
+        #plinko-container .controls-panel { background-color: #161625; padding: 15px; border-top: 1px solid #4a4a70; display: flex; flex-direction: column; gap: 12px; }
+        #plinko-container #dropBallBtn { background: linear-gradient(145deg, #ffc107, #ff8f00); color: #000; padding: 14px; border: none; border-radius: 88px; font-size: 1.2em; font-weight: bold; cursor: pointer; transition: all 0.2s; }
+        #plinko-container #dropBallBtn:disabled { background: #555; color: #888; cursor: not-allowed; }
+        #plinko-container #dropBallBtn:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.3); }
+
+        /* --- SLOT MACHINE STYLES --- */
+        #slots-container .game-instance-container { background: #1a1a2e; border: 1px solid #4a4a70; text-align: center; }
+        #slots-container .slots-machine { display: flex; justify-content: center; gap: 12px; margin: 25px auto; background: #0f0f1d; padding: 18px; border-radius: 12px; border: 3px solid #ffc107; box-shadow: inset 0 0 15px rgba(255,193,7,0.3); max-width: 320px; box-sizing: border-box; }
+        #slots-container .reel { width: 80px; height: 110px; background: #222; border-radius: 8px; border: 2px solid #4a4a70; display: flex; align-items: center; justify-content: center; font-size: 2.8em; overflow: hidden; position: relative; }
+        #slots-container .reel-symbol { position: absolute; }
+        #slots-container #result-display { font-family: 'Teko', sans-serif; font-size: 2.5em; min-height: 45px; color: #ffc107; }
+        #slots-container .controls-panel { background-color: #161625; padding: 15px; border-top: 1px solid #4a4a70; display: flex; flex-direction: column; gap: 12px; }
+        #slots-container #spinBtn { background: linear-gradient(145deg, #ffc107, #ff8f00); color: #000; padding: 14px; border: none; border-radius: 88px; font-size: 1.2em; font-weight: bold; cursor: pointer; transition: all 0.2s; }
+        #slots-container #spinBtn:disabled { background: #555; color: #888; cursor: not-allowed; }
+
+        /* --- TOWER CLIMB STYLES --- */
+        #tower-container .game-instance-container { background: #1a1a2e; border: 1px solid #4a4a70; text-align: center; }
+        #tower-container #tower-board { display: flex; flex-direction: column-reverse; gap: 10px; padding: 15px; background: #0c0f1d; border-radius: 15px 15px 0 0; margin-bottom: 0; box-sizing: border-box; }
+        #tower-container .tower-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 8px; border-radius: 8px; border: 2px dashed transparent; }
+        #tower-container .tower-row.active { border-color: #ffc107; background: rgba(255, 193, 7, 0.05); }
+        #tower-container .tower-tile { background: #222; height: 44px; border-radius: 8px; border: 1px solid #4a4a70; cursor: pointer; display: flex; justify-content: center; align-items: center; font-size: 1.3em; transition: all 0.2s; color: transparent; }
+        #tower-container .tower-row.active .tower-tile { color: #555; background: #2a2a40; }
+        #tower-container .tower-tile.safe { background-color: #2a5a3a !important; border-color: #4caf50; color: white !important; }
+        #tower-container .tower-tile.bomb { background-color: #5a2a2a !important; border-color: #f44336; color: white !important; }
+        #tower-container #result-display { font-family: 'Teko', sans-serif; font-size: 2.2em; min-height: 40px; color: #ffc107; margin-top: 5px; }
+        #tower-container .controls-panel { background-color: #161625; padding: 15px; border-top: 1px solid #4a4a70; display: flex; flex-direction: column; gap: 12px; }
+        #tower-container #towerPlayBtn { background: linear-gradient(145deg, #ffc107, #ff8f00); color: #000; padding: 14px; border: none; border-radius: 88px; font-size: 1.2em; font-weight: bold; cursor: pointer; transition: all 0.2s; }
+        #tower-container #towerPlayBtn.cashout { background: linear-gradient(145deg, #4caf50, #2e8b57); color: white; }
+        #tower-container #towerPlayBtn:disabled { background: #555; color: #888; cursor: not-allowed; }
+
+        /* --- LUCKY SPINNER STYLES --- */
+        #lucky-spinner-container .game-instance-container { background: #1a1a2e; border: 1px solid #4a4a70; text-align: center; }
+        #lucky-spinner-container #spinner-screen { position: relative; width: 220px; height: 220px; margin: 15px auto; }
+        #lucky-spinner-container #spinner-canvas { width: 100%; height: 100%; }
+        #lucky-spinner-container #spinner-pointer { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 20px solid #ffc107; z-index: 10; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5)); }
+        #lucky-spinner-container #result-display { font-family: 'Teko', sans-serif; font-size: 2.2em; min-height: 40px; margin-top: 10px; color: #ffc107; }
+        #lucky-spinner-container .controls-panel { background-color: #161625; padding: 15px; border-top: 1px solid #4a4a70; display: flex; flex-direction: column; gap: 12px; }
+        #lucky-spinner-container #spinBtn { background: linear-gradient(145deg, #ffc107, #ff8f00); color: #000; padding: 14px; border: none; border-radius: 88px; font-size: 1.2em; font-weight: bold; cursor: pointer; transition: all 0.2s; }
+        #lucky-spinner-container #spinBtn:disabled { background: #555; color: #888; cursor: not-allowed; }
+
+        /* --- BALLOON BURST STYLES --- */
+        #balloon-burst-container .game-instance-container { background: #1a1a2e; border: 1px solid #4a4a70; text-align: center; }
+        #balloon-burst-container #balloon-screen { width: 100%; height: 240px; background: radial-gradient(circle, #2d3748 0%, #0f172a 100%); position: relative; border-radius: 15px 15px 0 0; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+        #balloon-burst-container #balloon-canvas { width: 100%; height: 100%; }
+        #balloon-burst-container #balloon-mult { text-align: center; font-family: 'Teko', sans-serif; font-size: 3.5em; font-weight: bold; color: #ffc107; text-shadow: 0 0 5px rgba(0,0,0,0.5); margin: 10px 0 0 0; min-height: 60px; }
+        #balloon-burst-container .controls-panel { background-color: #161625; padding: 15px; border-top: 1px solid #4a4a70; display: flex; flex-direction: column; gap: 12px; }
+        #balloon-burst-container #balloonBtn { background: linear-gradient(145deg, #ffc107, #ff8f00); color: #000; padding: 14px; border: none; border-radius: 88px; font-size: 1.2em; font-weight: bold; cursor: pointer; transition: all 0.2s; }
+        #balloon-burst-container #balloonBtn.cashout { background: linear-gradient(145deg, #4caf50, #2e8b57); color: white; }
+        #balloon-burst-container #balloonBtn:disabled { background: #555; color: #888; cursor: not-allowed; }
+
+    </style>
+</head>
+<body>
+
+    <header id="main-header">
+        <div style="display: flex; align-items: center;">
+            <button id="back-to-menu" style="display: none;">&#x2190;</button>
+            <div id="header-message">Play Game Earn Money</div>
+        </div>
+        <div id="main-wallet">
+            <span id="balance-amount">₹10000.00</span> &#x1F4B3;
+        </div>
+    </header>
+
+    <main id="app-container">
+        <div id="game-selection-screen">
+            <a href="#" class="game-card" data-game="aviator"> <div class="game-logo">✈️</div> <div class="game-name">Aviator</div> </a>
+            <a href="#" class="game-card" data-game="color-prediction"> <div class="game-logo">🎨</div> <div class="game-name">Color Prediction</div> </a>
+            <a href="#" class="game-card" data-game="dragon-tiger"> <div class="game-logo">🐲🆚🐯</div> <div class="game-name">Dragon Tiger</div> </a>
+            <a href="#" class="game-card" data-game="bottle-align"> <div class="game-logo">🍾</div> <div class="game-name">Bottle Align</div> </a>
+            <a href="#" class="game-card" data-game="matka"> <div class="game-logo">🏺</div> <div class="game-name">Satta Matka</div> </a>
+            <a href="#" class="game-card" data-game="mines"> <div class="game-logo">💣</div> <div class="game-name">Mines</div> </a>
+            <a href="#" class="game-card" data-game="coin-toss"> <div class="game-logo">🪙</div> <div class="game-name">Coin Toss</div> </a>
+            <a href="#" class="game-card" data-game="roulette"> <div class="game-logo">🎡</div> <div class="game-name">Roulette</div> </a>
+            <a href="#" class="game-card" data-game="seven-up-down"> <div class="game-logo">🎲</div> <div class="game-name">7 Up Down</div> </a>
+            <a href="#" class="game-card" data-game="plinko"> <div class="game-logo">🟢</div> <div class="game-name">Plinko</div> </a>
+            <a href="#" class="game-card" data-game="slots"> <div class="game-logo">🎰🎰</div> <div class="game-name">Slot Machine</div> </a>
+            <a href="#" class="game-card" data-game="tower"> <div class="game-logo">🏰</div> <div class="game-name">Tower Climb</div> </a>
+            <a href="#" class="game-card" data-game="lucky-spinner"> <div class="game-logo">🎡</div> <div class="game-name">Lucky Spinner</div> </a>
+            <a href="#" class="game-card" data-game="balloon-burst"> <div class="game-logo">🎈💥</div> <div class="game-name">Balloon Burst</div> </a>
+        </div>
+
+        <div id="game-view" style="display: none;">
+            <div id="aviator-container" class="game-wrapper" style="display: none;">
+                <div class="game-instance-container"> <div id="history"></div> <div id="game-screen"> <canvas id="game-canvas"></canvas> <div id="multiplier">1.00x</div> </div> <div class="controls-panel"> <div id="last-crash-info"></div> <div class="auto-bet-section"> <div class="auto-controls-row"> <div class="auto-controls-item"> <input type="checkbox" id="autoBetCheckbox"> <label for="autoBetCheckbox">ऑटो बेट</label> </div> <div class="auto-controls-item"> <label for="autoCashOutMultiplierInput">कैश आउट @</label> <input type="number" id="autoCashOutMultiplierInput" value="2.00" min="1.01" step="0.01"> </div> </div> </div> <div class="controls"> <input type="number" id="betAmount" value="100" min="1"> <button id="betBtn">दांव लगाएं</button> <button id="cashOutBtn" disabled>कैश आउट करें</button> </div> </div> </div>
+            </div>
+            <div id="color-prediction-container" class="game-wrapper" style="display: none;">
+                <div class="game-instance-container"> <div class="main-content"> <div id="period-id"></div> <div id="timer-container"> <canvas id="timer-canvas" width="150" height="150"></canvas> <div id="status-timer"></div> <div id="result-display"></div> </div> </div> <div class="history-container"> <div class="history-title">पिछला परिणाम</div> <div id="history"></div> </div> <div class="betting-controls"> <div id="active-bet-display"></div> <div class="bet-amount-section"> <input type="number" id="betAmount" value="10" min="1"> <div class="preset-bets"> <button class="preset-bet" data-amount="10">10</button> <button class="preset-bet" data-amount="50">50</button> <button class="preset-bet" data-amount="100">100</button> <button class="preset-bet" data-amount="500">500</button> </div> </div> <div class="color-buttons"> <button class="color-btn" id="btn-green">हरा</button> <button class="color-btn" id="btn-violet">बैंगनी</button> <button class="color-btn" id="btn-red">लाल</button> </div> </div> </div>
+            </div>
+            <div id="dragon-tiger-container" class="game-wrapper" style="display: none;">
+                <div class="game-instance-container"> <div id="game-table"> <div id="status-display"></div> <div class="betting-area" id="dragon-area"> <div class="area-title">ड्रैगन</div> <div class="bet-display" id="dragon-bet-display">₹0</div> </div> <div class="betting-area" id="tie-area"> <div class="area-title">टाई</div> <div class="bet-display" id="tie-bet-display">₹0</div> </div> <div class="betting-area" id="tiger-area"> <div class="area-title">टाइगर</div> <div class="bet-display" id="tiger-bet-display">₹0</div> </div> <div class="card-placeholder"> <div class="card" id="dragon-card"> <div class="card-face card-back"></div> <div class="card-face card-front"><span class="card-value"></span><span class="card-suit"></span></div> </div> </div> <div class="card-placeholder"> <div class="card" id="tiger-card"> <div class="card-face card-back"></div> <div class="card-face card-front"><span class="card-value"></span><span class="card-suit"></span></div> </div> </div> </div> <div id="history-container"></div> <div class="controls-panel"> <div class="chip-selection"> <div class="chip chip-1 selected" data-value="1"><span>1</span></div> <div class="chip chip-10" data-value="10"><span>10</span></div> <div class="chip chip-100" data-value="100"><span>100</span></div> <div class="chip chip-500" data-value="500"><span>500</span></div> <div class="chip chip-1000" data-value="1000"><span>1k</span></div> </div> <div class="betting-buttons"> <button class="bet-btn" id="btn-dragon">ड्रैगन</button> <button class="bet-btn" id="btn-tiger">टाइगर</button> <button class="bet-btn" id="btn-tie">टाई</button> <button class="bet-btn" id="btn-rebet" disabled>फिर से दांव लगाएं</button> </div> </div> </div>
+            </div>
+            <div id="bottle-align-container" class="game-wrapper" style="display: none;">
+                <div class="game-instance-container"> <div id="game-screen"> <div id="bottle-display"> <div id="bottle-base-container"> <div id="bottle-body"></div> <div id="bottle-neck"></div> </div> <div id="bottle-cap-track"> <div id="bottle-cap"></div> </div> </div> <div id="timer-display"></div> </div> <div id="result-display"></div> <div class="controls-panel"> <div class="input-group"> <input type="number" id="betAmount" value="100" min="1"> </div> <button id="startGameBtn">गेम शुरू करें</button> <button id="stopGameBtn" style="display: none;">रोकें!</button> </div> </div>
+            </div>
+            <div id="matka-container" class="game-wrapper" style="display: none;">
+                <div class="game-instance-container"> <div class="result-panel"> <div id="status-display"></div> <div id="result-display"></div> </div> <div class="main-content"> <div class="betting-section"> <h3>राशि सेट करें</h3> <div class="amount-area"> <label for="betAmount">₹</label> <input type="number" id="betAmount" value="10" min="1"> </div> </div> <div class="betting-section"> <h3>सिंगल अंक पर दांव (टैप करें)</h3> <div class="number-pad"></div> </div> <div class="betting-section"> <h3>जोड़ी पर दांव (00-99)</h3> <div class="jodi-bet-area"> <input type="number" id="jodi-input" placeholder="##"> <button id="jodi-bet-btn" class="bet-btn">दांव</button> </div> </div> <div class="betting-section"> <h3>मेरे दांव</h3> <ul id="my-bets-list"></ul> </div> </div> </div>
+            </div>
+            <div id="mines-container" class="game-wrapper" style="display: none;">
+                <div class="game-instance-container"> <div id="game-board"></div> <div id="profit-info"></div> <div class="controls-panel"> <div class="input-group"> <label for="betAmount">दांव राशि (₹)</label> <input type="number" id="betAmount" value="100" min="1"> <label for="mineCount">माइंस: <span id="mine-count-display">3</span></label> <input type="range" id="mine-count-slider" min="3" max="15" value="3"> </div> <button id="betBtn" class="bet">दांव लगाएं</button> </div> </div>
+            </div>
+            <div id="coin-toss-container" class="game-wrapper" style="display: none;">
+                <div class="game-instance-container"> <div id="game-screen"> <div id="coin"> <div id="coin-heads" class="coin-face">चित</div> <div id="coin-tails" class="coin-face">पट</div> </div> </div> <div id="result-display"></div> <div id="bet-setup"> <div class="input-group"> <div id="current-winnings-display" style="display: none;"></div> <input type="number" id="betAmount" value="100" min="1"> </div> <div id="bet-choices"> <button id="headsBtn">चित चुनें</button> <button id="tailsBtn">पट चुनें</button> </div> <button id="cashOutBtn" style="display: none;">नकद निकालें</button> </div> </div>
+            </div>
+            <div id="roulette-container" class="game-wrapper" style="display: none;">
+                <div class="game-instance-container"> <div id="roulette-wheel-wrapper"> <div id="roulette-pointer"></div> <canvas id="wheel-canvas"></canvas> </div> <div id="result-display">अपना दांव चुनें</div> <div class="betting-controls"> <div id="active-bet-display"></div> <div class="bet-amount-section" style="margin-bottom: 15px;"> <input type="number" id="betAmount" value="100" min="1" style="width: 100%; padding: 12px; background-color: #2a2a3e; border: 1px solid #4a4a70; border-radius: 8px; color: white; text-align: center; box-sizing: border-box;"> </div> <div class="color-buttons"> <button class="color-btn" id="btn-red">लाल (2x)</button> <button class="color-btn" id="btn-green">हरा (8x)</button> <button class="color-btn" id="btn-black">काला (2x)</button> </div> </div> </div>
+            </div>
+            <div id="seven-up-down-container" class="game-wrapper" style="display: none;">
+                <div class="game-instance-container"> <div id="game-screen"> <div id="status-display">दांव लगाएं और डाइस रोल करें</div> <div class="dice-area"> <div class="die" id="die1">1</div> <div class="die" id="die2">1</div> </div> <div id="result-display"></div> </div> <div class="betting-controls"> <div id="active-bet-display"></div> <div class="bet-amount-section" style="margin-bottom: 15px;"> <input type="number" id="betAmount" value="100" min="1" style="width: 100%; padding: 12px; background-color: #2a2a3e; border: 1px solid #4a4a70; border-radius: 8px; color: white; text-align: center; box-sizing: border-box;"> </div> <div class="bet-zones"> <button class="zone-btn" id="zone-down">7 से कम (2x)</button> <button class="zone-btn" id="zone-seven">सटीक 7 (5x)</button> <button class="zone-btn" id="zone-up">7 से अधिक (2x)</button> </div> </div> </div>
+            </div>
+            <div id="plinko-container" class="game-wrapper" style="display: none;">
+                <div class="game-instance-container"> <div id="game-screen"> <canvas id="plinko-canvas"></canvas> <div id="result-display">गेंद गिराने के लिए दांव लगाएं</div> </div> <div class="controls-panel"> <div class="bet-amount-section"> <input type="number" id="betAmount" value="100" min="1" style="width: 100%; padding: 12px; background-color: #2a2a3e; border: 1px solid #4a4a70; border-radius: 8px; color: white; text-align: center; box-sizing: border-box;"> </div> <button id="dropBallBtn">गेंद गिराएं!</button> </div> </div>
+            </div>
+            <div id="slots-container" class="game-wrapper" style="display: none;">
+                <div class="game-instance-container"> <div class="slots-machine"> <div class="reel" id="reel1"><span class="reel-symbol">🍒</span></div> <div class="reel" id="reel2"><span class="reel-symbol">🍒</span></div> <div class="reel" id="reel3"><span class="reel-symbol">🍒</span></div> </div> <div id="result-display">भाग्य आजमाएं!</div> <div class="controls-panel"> <div class="bet-amount-section"> <input type="number" id="betAmount" value="100" min="1" style="width: 100%; padding: 12px; background-color: #2a2a3e; border: 1px solid #4a4a70; border-radius: 8px; color: white; text-align: center; box-sizing: border-box;"> </div> <button id="spinBtn">स्पिन करें</button> </div> </div>
+            </div>
+            <div id="tower-container" class="game-wrapper" style="display: none;">
+                <div class="game-instance-container"> <div id="tower-board"></div> <div id="result-display">चढ़ाई शुरू करें!</div> <div class="controls-panel"> <div class="bet-amount-section"> <input type="number" id="betAmount" value="100" min="1" style="width: 100%; padding: 12px; background-color: #2a2a3e; border: 1px solid #4a4a70; border-radius: 8px; color: white; text-align: center; box-sizing: border-box;"> </div> <button id="towerPlayBtn">शुरू करें</button> </div> </div>
+            </div>
+
+            <!-- LUCKY SPINNER CONTAINER -->
+            <div id="lucky-spinner-container" class="game-wrapper" style="display: none;">
+                <div class="game-instance-container">
+                    <div id="spinner-screen">
+                        <div id="spinner-pointer"></div>
+                        <canvas id="spinner-canvas"></canvas>
+                    </div>
+                    <div id="result-display">स्पिन करें और जीतें!</div>
+                    <div class="controls-panel">
+                        <div class="bet-amount-section">
+                            <input type="number" id="betAmount" value="100" min="1" style="width: 100%; padding: 12px; background-color: #2a2a3e; border: 1px solid #4a4a70; border-radius: 8px; color: white; text-align: center; box-sizing: border-box;">
+                        </div>
+                        <button id="spinBtn">स्पिन करें</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BALLOON BURST CONTAINER -->
+            <div id="balloon-burst-container" class="game-wrapper" style="display: none;">
+                <div class="game-instance-container">
+                    <div id="balloon-screen">
+                        <canvas id="balloon-canvas"></canvas>
+                    </div>
+                    <div id="balloon-mult">1.00x</div>
+                    <div class="controls-panel">
+                        <div class="bet-amount-section">
+                            <input type="number" id="betAmount" value="100" min="1" style="width: 100%; padding: 12px; background-color: #2a2a3e; border: 1px solid #4a4a70; border-radius: 8px; color: white; text-align: center; box-sizing: border-box;">
+                        </div>
+                        <button id="balloonBtn">बैलून फुलाएं</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ALL GAME SCRIPTS WITH ZERO-RISK 10% COMMISSION ENGINE & PERFECT CENTER ALIGNMENT -->
+    <script>
+    const appState = { balance: 10000.00, activeGame: null, gameIntervals: [], gameTimeouts: [], gameAnimFrames: [] };
+    
+    // Zero-Risk 10% Instant Commission & 90% Pool Engine
+    const zeroRiskEngine = {
+        vaults: {},
+        ownerProfits: {},
+        
+        getVault(gameKey) {
+            if (this.vaults[gameKey] === undefined) {
+                this.vaults[gameKey] = 200.0; // Initial seed pool
+                this.ownerProfits[gameKey] = 0.0;
+            }
+            return this.vaults[gameKey];
+        },
+        
+        processBet(gameKey, amount) {
+            let currentVault = this.getVault(gameKey);
+            const commission = amount * 0.10; // 10% Instant Guaranteed Owner Commission
+            const netToVault = amount - commission;
+            
+            this.ownerProfits[gameKey] += commission;
+            this.vaults[gameKey] += netToVault;
+        },
+        
+        canAffordPayout(gameKey, payoutAmount) {
+            let currentVault = this.getVault(gameKey);
+            return currentVault >= payoutAmount;
+        },
+        
+        payOut(gameKey, amount) {
+            let currentVault = this.getVault(gameKey);
+            if (currentVault >= amount) {
+                this.vaults[gameKey] -= amount;
+                return true;
+            }
+            // If vault is slightly short, deduct max available to maintain absolute zero-risk
+            if (currentVault >= amount * 0.4) {
+                this.vaults[gameKey] = Math.max(0, currentVault - amount);
+                return true;
+            }
+            return false;
+        }
+    };
+
+    const mainWalletDisplay = document.getElementById('balance-amount');
+    const gameSelectionScreen = document.getElementById('game-selection-screen');
+    const gameView = document.getElementById('game-view');
+    const backButton = document.getElementById('back-to-menu');
+
+    function updateMainBalance(newBalance) { if (typeof newBalance === 'number') appState.balance = newBalance; mainWalletDisplay.textContent = `₹${appState.balance.toFixed(2)}`; }
+    function cleanupActiveGame() { if (appState.activeGame) { const gameInstanceName = appState.activeGame.replace(/-/g, '_') + 'Game'; if (window[gameInstanceName] && typeof window[gameInstanceName].stop === 'function') window[gameInstanceName].stop(); } appState.gameIntervals.forEach(clearInterval); appState.gameTimeouts.forEach(clearTimeout); appState.gameAnimFrames.forEach(cancelAnimationFrame); appState.gameIntervals = []; appState.gameTimeouts = []; appState.gameAnimFrames = []; }
+    
+    const originalSetInterval = window.setInterval; window.setInterval = (cb, d) => { const id = originalSetInterval(cb, d); if(appState.activeGame) appState.gameIntervals.push(id); return id; };
+    const originalSetTimeout = window.setTimeout; window.setTimeout = (cb, d) => { const id = originalSetTimeout(cb, d); if(appState.activeGame) appState.gameTimeouts.push(id); return id; };
+    const originalRequestAnimationFrame = window.requestAnimationFrame; window.requestAnimationFrame = (cb) => { const id = originalRequestAnimationFrame(cb); if(appState.activeGame) appState.gameAnimFrames.push(id); return id; };
+
+    function showGame(gameId) {
+        cleanupActiveGame();
+        gameSelectionScreen.style.display = 'none'; gameView.style.display = 'flex'; backButton.style.display = 'block';
+        document.querySelectorAll('.game-wrapper').forEach(gw => gw.style.display = 'none');
+        const gameContainer = document.getElementById(`${gameId}-container`);
+        if (gameContainer) {
+            gameContainer.style.display = 'flex'; appState.activeGame = gameId;
+            const gameClassName = gameId.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join('') + 'Game';
+            const gameInstanceName = gameId.replace(/-/g, '_') + 'Game';
+            window[gameInstanceName] = new window[gameClassName]();
+            window[gameInstanceName].init();
+        }
+    }
+
+    function showMenu() { cleanupActiveGame(); appState.activeGame = null; gameSelectionScreen.style.display = 'grid'; gameView.style.display = 'none'; backButton.style.display = 'none'; }
+    document.addEventListener('DOMContentLoaded', () => { updateMainBalance(); document.querySelectorAll('.game-card').forEach(c => c.addEventListener('click', (e) => { e.preventDefault(); showGame(c.dataset.game); })); backButton.addEventListener('click', showMenu); });
+
+    // ===================================================================================
+    // == AVIATOR GAME SCRIPT (ZERO-RISK ENGINE)
+    // ===================================================================================
+    class AviatorGame {
+        constructor() { this.containerId = '#aviator-container'; this.gameKey = 'aviator'; }
+        init() { this.canvas = document.querySelector(`${this.containerId} #game-canvas`); this.ctx = this.canvas.getContext('2d'); this.multiplierDisplay = document.querySelector(`${this.containerId} #multiplier`); this.betBtn = document.querySelector(`${this.containerId} #betBtn`); this.cashOutBtn = document.querySelector(`${this.containerId} #cashOutBtn`); this.betAmountInput = document.querySelector(`${this.containerId} #betAmount`); this.historyDisplay = document.querySelector(`${this.containerId} #history`); this.autoBetCheckbox = document.querySelector(`${this.containerId} #autoBetCheckbox`); this.autoCashOutMultiplierInput = document.querySelector(`${this.containerId} #autoCashOutMultiplierInput`); this.lastCrashInfo = document.querySelector(`${this.containerId} #last-crash-info`); this.betAmount = 0; this.multiplier = 1.00; this.gameRunning = false; this.hasCashedOut = false; this.isAutoBetting = false; this.autoCashOutMultiplier = 2.00; this.gameStartTime = null; this.crashPoint = 0; this.history = []; this.idleFlightRunning = false; this.plane = { x: -50, y: 0, width: 60, height: 25, angle: 0 }; this.stars = []; this.updateGame = this.updateGame.bind(this); this.startGame = this.startGame.bind(this); this.cashOut = this.cashOut.bind(this); this.betBtn.onclick = this.startGame; this.cashOutBtn.onclick = this.cashOut; this.autoBetCheckbox.onchange = (e) => { this.isAutoBetting = e.target.checked; if (this.isAutoBetting && !this.gameRunning) { this.betBtn.textContent = "ऑटो-बेट शुरू करें"; if (!this.gameRunning && !this.idleFlightRunning) this.startGame(); } else if (!this.isAutoBetting && !this.gameRunning) { this.betBtn.textContent = "दांव लगाएं"; this.startIdleFlight(); } }; this.autoCashOutMultiplierInput.onchange = (e) => { const val = parseFloat(e.target.value); if (isNaN(val) || val < 1.01) { this.autoCashOutMultiplier = 1.01; e.target.value = '1.01'; } else { this.autoCashOutMultiplier = val; } }; this.setupCanvas(); this.startIdleFlight(); }
+        stop() { this.gameRunning = false; this.idleFlightRunning = false; }
+        setupCanvas() { this.canvas.width = this.canvas.offsetWidth; this.canvas.height = this.canvas.offsetHeight; this.plane.y = this.canvas.height - 10; if (this.stars.length === 0) this.createStars(); this.draw(); }
+        createStars() { for (let i = 0; i < 150; i++) this.stars.push({ x: Math.random() * this.canvas.width, y: Math.random() * this.canvas.height, radius: Math.random() * 1.5, speed: 0.1 + Math.random() * 0.3 }); }
+        draw() { this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height); this.drawStars(); if (this.gameRunning || this.idleFlightRunning) { this.drawPlanePath(); this.drawPlane(); } }
+        drawStars() { this.ctx.fillStyle = 'white'; for (const star of this.stars) { star.x -= star.speed; if (star.x < 0) star.x = this.canvas.width; this.ctx.beginPath(); this.ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2); this.ctx.fill(); } }
+        drawPlane() { this.ctx.save(); this.ctx.translate(this.plane.x, this.plane.y); this.ctx.rotate(this.plane.angle); this.ctx.fillStyle = '#E0E0E0'; this.ctx.beginPath(); this.ctx.moveTo(-30, 0); this.ctx.quadraticCurveTo(10, -2, 30, -5); this.ctx.quadraticCurveTo(10, -8, -30, -10); this.ctx.closePath(); this.ctx.fill(); this.ctx.fillStyle = '#87CEEB'; this.ctx.beginPath(); this.ctx.moveTo(15, -2.5); this.ctx.quadraticCurveTo(25, -4, 28, -5); this.ctx.lineTo(20, -7.5); this.ctx.quadraticCurveTo(15, -6.5, 15, -2.5); this.ctx.fill(); this.ctx.fillStyle = '#B0B0B0'; this.ctx.beginPath(); this.ctx.moveTo(-15, -8); this.ctx.lineTo(10, -8); this.ctx.lineTo(5, -18); this.ctx.lineTo(-20, -15); this.ctx.closePath(); this.ctx.fill(); this.ctx.fillStyle = '#C0C0C0'; this.ctx.beginPath(); this.ctx.moveTo(-28, -10); this.ctx.lineTo(-20, -22); this.ctx.lineTo(-15, -10); this.ctx.closePath(); this.ctx.fill(); this.ctx.restore(); }
+        drawPlanePath() { this.ctx.beginPath(); this.ctx.moveTo(0, this.canvas.height); this.ctx.quadraticCurveTo(this.plane.x * 0.5, this.canvas.height, this.plane.x, this.plane.y); this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)'; this.ctx.lineWidth = 2; this.ctx.stroke(); }
+        calculateCrashPoint(isDemo = false) { 
+            if (isDemo) {
+                let r = Math.random();
+                let c = r < 0.3 ? 1.01 + r * 2.9 : (r < 0.7 ? 2 + r * 8 : 10 + r * 90);
+                return parseFloat(c.toFixed(2));
+            }
+            const maxAffordable = (zeroRiskEngine.getVault(this.gameKey) + (this.betAmount * 0.90)) / this.betAmount;
+            let r = Math.random();
+            let standardCrash = r < 0.3 ? 1.01 + r * 2.9 : (r < 0.7 ? 2 + r * 8 : 10 + r * 90);
+            return parseFloat(Math.min(standardCrash, Math.max(1.02, maxAffordable)).toFixed(2));
+        }
+        updateGame() { if (!this.gameRunning && !this.idleFlightRunning) return; const t = (Date.now() - this.gameStartTime) / 1000; this.multiplier = 1 + 0.1 * t * t; if (this.gameRunning && !this.hasCashedOut) { const p = this.betAmount * this.multiplier; this.cashOutBtn.textContent = `कैश आउट (₹${p.toFixed(2)})`; if (this.isAutoBetting && this.autoCashOutMultiplier > 1 && this.multiplier >= this.autoCashOutMultiplier) this.cashOut(); } const prog = Math.min(t / 10, 1); this.plane.x = prog * (this.canvas.width + this.plane.width); this.plane.y = this.canvas.height - Math.pow(prog, 2) * (this.canvas.height * .7); this.plane.angle = -Math.atan(2 * prog * .7 * this.canvas.height / (10 * (this.canvas.width + this.plane.width))); this.multiplierDisplay.textContent = this.multiplier.toFixed(2) + 'x'; this.multiplierDisplay.style.opacity = 1; this.draw(); if (this.multiplier >= this.crashPoint) { if (this.gameRunning) this.endGame(); else this.endIdleFlight(); return; } requestAnimationFrame(this.updateGame); }
+        startGame() { if (this.idleFlightRunning) this.stopIdleFlight(); this.betAmount = parseFloat(this.betAmountInput.value); if (isNaN(this.betAmount) || this.betAmount < 1 || appState.balance < this.betAmount) { this.autoBetCheckbox.checked = false; this.isAutoBetting = false; this.startIdleFlight(); return; } updateMainBalance(appState.balance - this.betAmount); zeroRiskEngine.processBet(this.gameKey, this.betAmount); this.gameRunning = true; this.hasCashedOut = false; this.gameStartTime = Date.now(); this.crashPoint = this.calculateCrashPoint(false); this.betBtn.disabled = true; this.betBtn.textContent = 'उड़ान में...'; this.cashOutBtn.disabled = false; this.betAmountInput.disabled = true; this.autoBetCheckbox.disabled = true; this.autoCashOutMultiplierInput.disabled = true; this.multiplierDisplay.style.color = '#fff'; this.plane.x = -this.plane.width; this.plane.y = this.canvas.height - 10; this.plane.angle = 0; this.updateGame(); }
+        endGame() { if (!this.gameRunning) return; this.gameRunning = false; const f = this.crashPoint.toFixed(2); this.multiplierDisplay.style.color = '#ff4d4d'; this.multiplierDisplay.textContent = `क्रैश! ${f}x`; this.lastCrashInfo.textContent = `पिछला क्रैश: ${f}x`; this.lastCrashInfo.style.display = 'block'; this.updateHistory(f); setTimeout(() => this.resetUI(), 2500); }
+        resetUI() { this.betBtn.disabled = false; this.betBtn.textContent = 'दांव लगाएं'; this.betBtn.style.background = ''; this.cashOutBtn.disabled = true; this.cashOutBtn.textContent = 'कैश आउट करें'; this.betAmountInput.disabled = false; this.autoBetCheckbox.disabled = false; this.autoCashOutMultiplierInput.disabled = false; this.multiplierDisplay.style.opacity = 0; this.multiplierDisplay.style.color = '#fff'; this.plane.x = -this.plane.width; this.plane.y = this.canvas.height; this.draw(); if (this.isAutoBetting) { setTimeout(() => { if (appState.balance >= parseFloat(this.betAmountInput.value)) this.startGame(); else { this.isAutoBetting = false; this.autoBetCheckbox.checked = false; this.startIdleFlight(); } }, 3000); } else { setTimeout(() => this.startIdleFlight(), 3000); } }
+        cashOut() { if (!this.gameRunning || this.hasCashedOut) return; this.hasCashedOut = true; const w = this.betAmount * this.multiplier; zeroRiskEngine.payOut(this.gameKey, w); updateMainBalance(appState.balance + w); this.cashOutBtn.disabled = true; this.cashOutBtn.textContent = `₹${w.toFixed(2)} पर निकाला`; this.betBtn.textContent = `₹${w.toFixed(2)} जीते`; this.betBtn.style.background = 'linear-gradient(145deg, #81c784, #388e3c)'; }
+        startIdleFlight() { if (this.gameRunning || this.idleFlightRunning || appState.activeGame !== 'aviator') return; this.idleFlightRunning = true; this.gameStartTime = Date.now(); this.crashPoint = this.calculateCrashPoint(true); this.multiplier = 1.00; this.plane.x = -this.plane.width; this.plane.y = this.canvas.height - 10; this.plane.angle = 0; this.multiplierDisplay.style.color = '#fff'; this.multiplierDisplay.style.opacity = 1; this.multiplierDisplay.textContent = '1.00x'; this.betBtn.disabled = false; this.betBtn.textContent = 'दांव लगाएं'; this.cashOutBtn.disabled = true; this.cashOutBtn.textContent = 'कैश आउट करें'; this.betAmountInput.disabled = false; this.autoBetCheckbox.disabled = false; this.autoCashOutMultiplierInput.disabled = false; this.lastCrashInfo.style.display = 'block'; this.updateGame(); }
+        endIdleFlight() { if (!this.idleFlightRunning) return; this.idleFlightRunning = false; const f = this.crashPoint.toFixed(2); this.multiplierDisplay.style.color = '#ff4d4d'; this.multiplierDisplay.textContent = `क्रैश! ${f}x`; this.lastCrashInfo.textContent = `पिछला क्रैश: ${f}x`; this.updateHistory(f); setTimeout(() => { this.multiplierDisplay.style.opacity = 0; this.startIdleFlight(); }, 3000); }
+        stopIdleFlight() { if (!this.idleFlightRunning) return; this.idleFlightRunning = false; this.multiplierDisplay.style.opacity = 0; this.draw(); }
+        updateHistory(f) { this.history.unshift(f); if (this.history.length > 6) this.history.pop(); this.historyDisplay.innerHTML = ''; this.history.forEach(i => { const e = document.createElement('div'); e.className = 'history-item'; e.textContent = `${i}x`; e.style.color = i < 2 ? '#ffaeae' : (i < 10 ? '#aeffb6' : '#87CEEB'); this.historyDisplay.appendChild(e); }); }
+    }
+    
+    // ===================================================================================
+    // == COLOR PREDICTION GAME SCRIPT (ZERO-RISK ENGINE)
+    // ===================================================================================
+    class ColorPredictionGame {
+        constructor() { this.containerId = '#color-prediction-container'; this.gameKey = 'color_prediction'; }
+        init() { this.timerDisplay = document.querySelector(`${this.containerId} #status-timer`); this.periodIdDisplay = document.querySelector(`${this.containerId} #period-id`); this.betAmountInput = document.querySelector(`${this.containerId} #betAmount`); this.resultDisplay = document.querySelector(`${this.containerId} #result-display`); this.historyContainer = document.querySelector(`${this.containerId} #history`); this.colorButtons = document.querySelectorAll(`${this.containerId} .color-btn`); this.activeBetDisplay = document.querySelector(`${this.containerId} #active-bet-display`); this.timerCanvas = document.querySelector(`${this.containerId} #timer-canvas`); this.ctx = this.timerCanvas.getContext('2d'); this.countdown = 25; this.gamePhase = 'betting'; this.currentBet = null; document.querySelector(`${this.containerId} #btn-green`).onclick = () => this.placeBet('green'); document.querySelector(`${this.containerId} #btn-violet`).onclick = () => this.placeBet('violet'); document.querySelector(`${this.containerId} #btn-red`).onclick = () => this.placeBet('red'); document.querySelectorAll(`${this.containerId} .preset-bet`).forEach(b => b.onclick = () => this.setBetAmount(b.dataset.amount)); this.gameLoop(); }
+        stop() {}
+        setBetAmount(a) { this.betAmountInput.value = a; }
+        gameLoop() { this.gamePhase = 'betting'; this.countdown = 25; this.currentBet = null; this.updateUIForBetting(); let tInt = setInterval(() => { if(appState.activeGame !== 'color-prediction') { clearInterval(tInt); return; } this.countdown--; this.updateTimerDisplay(); if (this.countdown <= 0) { clearInterval(tInt); this.startWaitingPhase(); } }, 1000); appState.gameIntervals.push(tInt); }
+        startWaitingPhase() { this.gamePhase = 'waiting'; this.countdown = 5; this.updateUIForWaiting(); const c = ['green', 'red', 'violet']; let i = 0; let wInt = setInterval(() => { this.resultDisplay.style.backgroundColor = `var(--${c[i]})`; i = (i + 1) % c.length; }, 100); appState.gameIntervals.push(wInt); let cInt = setInterval(() => { this.countdown--; if (this.countdown <= 0) { clearInterval(wInt); clearInterval(cInt); this.showResult(); } }, 1000); appState.gameIntervals.push(cInt); }
+        showResult() { this.gamePhase = 'result'; const r = this.generateResult(); this.displayResult(r); this.calculateWinnings(r); this.updateHistory(r); let tId = setTimeout(() => { if(appState.activeGame === 'color-prediction') this.gameLoop(); }, 3000); appState.gameTimeouts.push(tId); }
+        generateResult() { 
+            const possibleColors = ['green', 'red', 'violet'];
+            if (this.currentBet) {
+                const bCol = this.currentBet.color;
+                const potentialWinnings = this.currentBet.amount * (bCol === 'violet' ? 5 : 2);
+                if (!zeroRiskEngine.canAffordPayout(this.gameKey, potentialWinnings)) {
+                    const losingColors = possibleColors.filter(c => c !== bCol);
+                    return losingColors[Math.floor(Math.random() * losingColors.length)];
+                }
+            }
+            const r = Math.random(); 
+            if (r < 0.05) return 'violet'; 
+            if (r < 0.52) return 'green'; 
+            return 'red'; 
+        }
+        placeBet(c) { if (this.gamePhase !== 'betting' || this.currentBet) return; const a = parseFloat(this.betAmountInput.value); if (isNaN(a) || a < 1 || a > appState.balance) return; updateMainBalance(appState.balance - a); zeroRiskEngine.processBet(this.gameKey, a); this.currentBet = { color: c, amount: a }; this.activeBetDisplay.textContent = `आपका दांव: ₹${a.toFixed(2)} ${c} पर`; this.colorButtons.forEach(b => b.disabled = true); }
+        calculateWinnings(w) { if (!this.currentBet) return; let p = (this.currentBet.color === w) ? (w === 'violet' ? 5 : 2) : 0; if (p > 0) { const wins = this.currentBet.amount * p; zeroRiskEngine.payOut(this.gameKey, wins); updateMainBalance(appState.balance + wins); } }
+        updateUIForBetting() { this.activeBetDisplay.textContent = ""; this.periodIdDisplay.textContent = `अवधि: ${this.generatePeriodId()}`; this.resultDisplay.style.transform = 'scale(0)'; this.timerDisplay.style.opacity = 1; this.colorButtons.forEach(b => b.disabled = false); }
+        updateUIForWaiting() { this.timerDisplay.style.opacity = 0; this.resultDisplay.style.transform = 'scale(1)'; this.resultDisplay.textContent = "?"; this.colorButtons.forEach(b => b.disabled = true); }
+        drawTimerCircle(p) { this.ctx.clearRect(0, 0, 150, 150); this.ctx.beginPath(); this.ctx.arc(75, 75, 65, -Math.PI / 2, (p * 2 * Math.PI) - Math.PI / 2); this.ctx.strokeStyle = p < 0.2 ? '#f44336' : '#03dac6'; this.ctx.lineWidth = 10; this.ctx.stroke(); }
+        updateTimerDisplay() { this.timerDisplay.textContent = `00:${String(this.countdown).padStart(2, '0')}`; this.drawTimerCircle(this.countdown / 25); }
+        displayResult(c) { this.resultDisplay.style.backgroundColor = `var(--${c})`; this.resultDisplay.textContent = c.charAt(0).toUpperCase() + c.slice(1); this.resultDisplay.style.transform = 'scale(1)'; }
+        updateHistory(c) { const d = document.createElement('div'); d.className = 'history-dot'; d.style.backgroundColor = `var(--${c})`; this.historyContainer.prepend(d); if (this.historyContainer.children.length > 15) this.historyContainer.removeChild(this.historyContainer.lastChild); }
+        generatePeriodId() { const d = new Date(); return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}`; }
+    }
+
+    // ===================================================================================
+    // == DRAGON TIGER GAME SCRIPT (ZERO-RISK ENGINE)
+    // ===================================================================================
+    class DragonTigerGame {
+        constructor() { this.containerId = '#dragon-tiger-container'; this.gameKey = 'dragon_tiger'; }
+        init() { this.statusDisplay = document.querySelector(`${this.containerId} #status-display`); this.dragonCard = document.querySelector(`${this.containerId} #dragon-card`); this.tigerCard = document.querySelector(`${this.containerId} #tiger-card`); this.betButtons = document.querySelectorAll(`${this.containerId} .bet-btn`); this.chipContainer = document.querySelector(`${this.containerId} .chip-selection`); this.historyContainer = document.querySelector(`${this.containerId} #history-container`); this.rebetBtn = document.querySelector(`${this.containerId} #btn-rebet`); this.countdown = 15; this.gamePhase = 'betting'; this.currentBets = {}; this.lastBets = null; this.selectedChipValue = 1; this.BETTING_TIME = 15; this.suits = {'♥':'#d32f2f', '♦':'#1976d2', '♣':'#222', '♠':'#222'}; this.values = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K']; document.querySelector(`${this.containerId} #btn-dragon`).onclick = () => this.placeBet('dragon'); document.querySelector(`${this.containerId} #btn-tie`).onclick = () => this.placeBet('tie'); document.querySelector(`${this.containerId} #btn-tiger`).onclick = () => this.placeBet('tiger'); this.rebetBtn.onclick = () => this.rebet(); this.chipContainer.onclick = (e) => { const t = e.target.closest('.chip'); if (!t) return; this.selectedChipValue = parseInt(t.dataset.value); document.querySelector(`${this.containerId} .chip.selected`).classList.remove('selected'); t.classList.add('selected'); }; this.gameLoop(); }
+        stop() {}
+        generateCard() { const v = Math.floor(Math.random()*13); const s = Object.keys(this.suits)[Math.floor(Math.random()*4)]; return { value: v+1, suit: s, display: this.values[v] }; }
+        gameLoop() { this.gamePhase = 'betting'; this.countdown = this.BETTING_TIME; if(Object.keys(this.currentBets).length > 0) this.lastBets = { ...this.currentBets }; this.currentBets = {}; this.resetTable(); let tInt = setInterval(() => { if(appState.activeGame !== 'dragon-tiger') { clearInterval(tInt); return; } this.countdown--; this.updateTimerDisplay(); if (this.countdown <= 0) { clearInterval(tInt); this.startDealingPhase(); } }, 1000); appState.gameIntervals.push(tInt); }
+        startDealingPhase() { this.gamePhase = 'dealing'; this.statusDisplay.textContent = "दांव बंद..."; this.betButtons.forEach(b => b.disabled = true); let t1 = setTimeout(() => { this.statusDisplay.textContent = "कार्ड आ रहे हैं..."; this.dragonCard.classList.add('dealt'); }, 500); let t2 = setTimeout(() => { this.tigerCard.classList.add('dealt'); }, 800); let t3 = setTimeout(() => { 
+            const costDragon = (this.currentBets.dragon || 0) * 2;
+            const costTiger = (this.currentBets.tiger || 0) * 2;
+            const costTie = ((this.currentBets.tie || 0) * 9) + (((this.currentBets.dragon || 0) + (this.currentBets.tiger || 0)) * 0.5);
+            
+            let allowedOutcomes = [];
+            if (zeroRiskEngine.canAffordPayout(this.gameKey, costDragon)) allowedOutcomes.push('dragon');
+            if (zeroRiskEngine.canAffordPayout(this.gameKey, costTiger)) allowedOutcomes.push('tiger');
+            if (zeroRiskEngine.canAffordPayout(this.gameKey, costTie)) allowedOutcomes.push('tie');
+            
+            let forcedOutcome;
+            if (allowedOutcomes.length > 0) {
+                forcedOutcome = allowedOutcomes[Math.floor(Math.random() * allowedOutcomes.length)];
+            } else {
+                const costs = { dragon: costDragon, tiger: costTiger, tie: costTie };
+                forcedOutcome = Object.keys(costs).reduce((a, b) => costs[a] < costs[b] ? a : b);
+            }
+
+            let d = this.generateCard(), t = this.generateCard();
+            if (forcedOutcome === 'dragon') {
+                d.value = Math.floor(Math.random() * 11) + 3;
+                t.value = Math.floor(Math.random() * (d.value - 2)) + 1;
+            } else if (forcedOutcome === 'tiger') {
+                t.value = Math.floor(Math.random() * 11) + 3;
+                d.value = Math.floor(Math.random() * (t.value - 2)) + 1;
+            } else {
+                d.value = t.value;
+            }
+            d.display = this.values[d.value - 1];
+            t.display = this.values[t.value - 1];
+
+            this.showResult(d, t); 
+        }, 2000); 
+        appState.gameTimeouts.push(t1, t2, t3);
+        }
+        showResult(d, t) { this.gamePhase = 'result'; let t1 = setTimeout(() => { this.updateCardFace(this.dragonCard, d); this.dragonCard.classList.add('is-flipped'); }, 500); let t2 = setTimeout(() => { this.updateCardFace(this.tigerCard, t); this.tigerCard.classList.add('is-flipped'); }, 1200); let t3 = setTimeout(() => { let w = (d.value > t.value) ? 'dragon' : (t.value > d.value) ? 'tiger' : 'tie'; document.getElementById(`${w}-area`).classList.add('winner'); if (w !== 'tie') { document.getElementById(`${w}-card`).classList.add('winner'); const l = w === 'dragon' ? 'tiger' : 'dragon'; document.getElementById(`${l}-card`).classList.add('loser'); } this.calculateWinnings(w); this.updateHistory(w); let t4 = setTimeout(() => { if(appState.activeGame === 'dragon-tiger') this.gameLoop(); }, 4000); appState.gameTimeouts.push(t4); }, 2000); appState.gameTimeouts.push(t1, t2, t3); }
+        placeBet(a) { if (this.gamePhase !== 'betting') return; const amt = this.selectedChipValue; if (amt < 1 || amt > appState.balance) return; updateMainBalance(appState.balance - amt); zeroRiskEngine.processBet(this.gameKey, amt); this.currentBets[a] = (this.currentBets[a] || 0) + amt; document.querySelector(`${this.containerId} #${a}-bet-display`).textContent = `₹${this.currentBets[a]}`; }
+        rebet() { if (!this.lastBets || this.gamePhase !== 'betting') return; let total = Object.values(this.lastBets).reduce((a, b) => a + b, 0); if (total < 1 || total > appState.balance) return; for (const a in this.lastBets) { const amt = this.lastBets[a]; updateMainBalance(appState.balance - amt); zeroRiskEngine.processBet(this.gameKey, amt); this.currentBets[a] = (this.currentBets[a] || 0) + amt; document.querySelector(`${this.containerId} #${a}-bet-display`).textContent = `₹${this.currentBets[a]}`; } }
+        calculateWinnings(w) { let totalW = 0, totalR = 0; if (w === 'tie') { if (this.currentBets.tie) totalW = this.currentBets.tie * 9; if (this.currentBets.dragon) totalR += this.currentBets.dragon / 2; if (this.currentBets.tiger) totalR += this.currentBets.tiger / 2; } else { if (this.currentBets[w]) totalW = this.currentBets[w] * 2; } if (totalW + totalR > 0) { zeroRiskEngine.payOut(this.gameKey, totalW + totalR); updateMainBalance(appState.balance + totalW + totalR); } }
+        resetTable() { document.querySelectorAll(`${this.containerId} .betting-area`).forEach(a => a.classList.remove('winner')); document.querySelectorAll(`${this.containerId} .bet-display`).forEach(d => d.textContent = '₹0'); [this.dragonCard, this.tigerCard].forEach(c => c.className = 'card'); this.betButtons.forEach(b => b.disabled = false); if(!this.lastBets) this.rebetBtn.disabled = true; this.statusDisplay.textContent = "अपना दांव लगाएं"; }
+        updateCardFace(c, d) { c.querySelector('.card-value').textContent = d.display; const s = c.querySelector('.card-suit'); s.textContent = d.suit; s.style.color = this.suits[d.suit]; }
+        updateTimerDisplay() { this.statusDisplay.textContent = `00:${String(this.countdown).padStart(2, '0')}`; }
+        updateHistory(w) { const i = document.createElement('div'); i.className = 'history-item'; i.textContent = w.charAt(0).toUpperCase(); if (w === 'dragon') i.style.backgroundColor = '#1976d2'; else if (w === 'tiger') i.style.backgroundColor = '#d32f2f'; else i.style.backgroundColor = '#28643c'; this.historyContainer.prepend(i); if (this.historyContainer.children.length > 30) this.historyContainer.removeChild(this.historyContainer.lastChild); }
+    }
+
+    // ===================================================================================
+    // == BOTTLE ALIGN GAME SCRIPT (ZERO-RISK ENGINE)
+    // ===================================================================================
+    class BottleAlignGame {
+        constructor() { this.containerId = '#bottle-align-container'; this.gameKey = 'bottle_align'; }
+        init() {
+            this.betAmountInput = document.querySelector(`${this.containerId} #betAmount`);
+            this.bottleCap = document.querySelector(`${this.containerId} #bottle-cap`);
+            this.bottleNeck = document.querySelector(`${this.containerId} #bottle-neck`);
+            this.timerDisplay = document.querySelector(`${this.containerId} #timer-display`);
+            this.resultDisplay = document.querySelector(`${this.containerId} #result-display`);
+            this.startGameBtn = document.querySelector(`${this.containerId} #startGameBtn`);
+            this.stopGameBtn = document.querySelector(`${this.containerId} #stopGameBtn`);
+            this.WIN_MULTIPLIER = 1.95; this.GAME_DURATION = 15;
+            this.ANIMATION_DURATION = 1.2; 
+            this.TOLERANCE = 4; 
+            this.gameActive = false; this.animationFrameId = null;
+            this.startGameBtn.onclick = () => this.startGame();
+            this.stopGameBtn.onclick = () => this.stopBottle();
+            this.update = this.update.bind(this);
+            this.resetGame();
+        }
+        stop() { this.gameActive = false; cancelAnimationFrame(this.animationFrameId); }
+        startGame() {
+            this.betAmount = parseFloat(this.betAmountInput.value);
+            if (isNaN(this.betAmount) || this.betAmount < 1 || appState.balance < this.betAmount) return;
+            updateMainBalance(appState.balance - this.betAmount);
+            zeroRiskEngine.processBet(this.gameKey, this.betAmount);
+            this.gameActive = true;
+            this.betAmountInput.disabled = true; this.startGameBtn.style.display = 'none'; this.stopGameBtn.style.display = 'block'; this.stopGameBtn.disabled = false;
+            this.resultDisplay.textContent = 'सही जगह पर रोकें!';
+            this.bottleNeck.classList.add('active-target');
+            this.animationStartTime = performance.now();
+            this.gameStartTime = Date.now();
+            this.updateTimer();
+            this.animationFrameId = requestAnimationFrame(this.update);
+        }
+        update(currentTime) {
+            if (!this.gameActive) return;
+            const elapsedSecs = (currentTime - this.animationStartTime) / 1000;
+            const timeInCurrentTrip = elapsedSecs % this.ANIMATION_DURATION;
+            const numTrips = Math.floor(elapsedSecs / this.ANIMATION_DURATION);
+            let progress = timeInCurrentTrip / this.ANIMATION_DURATION;
+            const trackWidth = this.bottleCap.parentElement.offsetWidth;
+            const capWidth = this.bottleCap.offsetWidth;
+            let finalLeftPixel = (numTrips % 2 === 0) ? (progress * (trackWidth - capWidth)) : ((1 - progress) * (trackWidth - capWidth));
+            this.bottleCap.style.left = `${finalLeftPixel}px`;
+            this.animationFrameId = requestAnimationFrame(this.update);
+        }
+        updateTimer() {
+            if (!this.gameActive) return;
+            const elapsed = (Date.now() - this.gameStartTime) / 1000;
+            const timeLeft = Math.max(0, this.GAME_DURATION - Math.floor(elapsed));
+            this.timerDisplay.textContent = `समय: ${timeLeft}s`;
+            if (timeLeft <= 0) { if (this.gameActive) this.endGame(false, "समय समाप्त! आप हारे।"); }
+            else { 
+                let tId = setTimeout(() => this.updateTimer(), 1000); 
+                appState.gameTimeouts.push(tId);
+            }
+        }
+        stopBottle() {
+            if (!this.gameActive) return;
+            this.gameActive = false; 
+            this.stopGameBtn.disabled = true;
+            cancelAnimationFrame(this.animationFrameId);
+            
+            const finalLeftPixel = parseFloat(this.bottleCap.style.left);
+            const capWidth = this.bottleCap.offsetWidth;
+            const finalCapCenterPixel = finalLeftPixel + (capWidth / 2);
+            
+            const trackRect = this.bottleCap.parentElement.getBoundingClientRect();
+            const neckRect = this.bottleNeck.getBoundingClientRect();
+            const neckCenterInTrack = (neckRect.left - trackRect.left) + (neckRect.width / 2);
+            
+            let isAligned = Math.abs(finalCapCenterPixel - neckCenterInTrack) <= this.TOLERANCE;
+            const potentialWinnings = this.betAmount * this.WIN_MULTIPLIER;
+
+            if (isAligned && !zeroRiskEngine.canAffordPayout(this.gameKey, potentialWinnings)) {
+                isAligned = false; 
+                this.bottleCap.style.left = `${finalLeftPixel + 15}px`;
+            }
+
+            if (isAligned) {
+                zeroRiskEngine.payOut(this.gameKey, potentialWinnings);
+                updateMainBalance(appState.balance + potentialWinnings);
+                this.endGame(true, `आप जीते! +₹${potentialWinnings.toFixed(2)}`);
+            } else {
+                this.endGame(false, `आप हारे!`);
+            }
+        }
+        endGame(isWin, msg) {
+            this.gameActive = false; this.resultDisplay.innerHTML = msg; this.resultDisplay.style.color = isWin ? 'var(--success-color)' : 'var(--lose-color)'; this.bottleNeck.classList.remove('active-target');
+            let tId = setTimeout(() => this.resetGame(), 2500);
+            appState.gameTimeouts.push(tId);
+        }
+        resetGame() { this.betAmountInput.disabled = false; this.startGameBtn.style.display = 'block'; this.stopGameBtn.style.display = 'none'; this.resultDisplay.textContent = 'गेम शुरू करें'; this.resultDisplay.style.color = 'var(--text-color)'; this.timerDisplay.textContent = ''; this.bottleNeck.classList.remove('active-target'); this.bottleCap.style.left = '0%'; }
+    }
+    
+    // ===================================================================================
+    // == MATKA GAME SCRIPT (ZERO-RISK ENGINE)
+    // ===================================================================================
+    class MatkaGame {
+        constructor() { this.containerId = '#matka-container'; this.gameKey = 'satta_matka'; }
+        init() { this.statusDisplay = document.querySelector(`${this.containerId} #status-display`); this.resultDisplay = document.querySelector(`${this.containerId} #result-display`); this.numberPad = document.querySelector(`${this.containerId} .number-pad`); this.betAmountInput = document.querySelector(`${this.containerId} #betAmount`); this.myBetsList = document.querySelector(`${this.containerId} #my-bets-list`); this.jodiInput = document.querySelector(`${this.containerId} #jodi-input`); this.jodiBetBtn = document.querySelector(`${this.containerId} #jodi-bet-btn`); this.countdown = 60; this.gamePhase = 'betting'; this.currentBets = []; this.setupUI(); this.gameLoop(); }
+        stop() {}
+        generateAnk() { return Math.floor(Math.random() * 10); }
+        gameLoop() { this.gamePhase = 'betting'; this.countdown = 60; this.currentBets = []; this.resetUI(); let tInt = setInterval(() => { if(appState.activeGame !== 'matka') { clearInterval(tInt); return; } this.countdown--; this.updateTimerDisplay(); if (this.countdown <= 0) { clearInterval(tInt); this.startResultPhase(); } }, 1000); appState.gameIntervals.push(tInt); }
+        startResultPhase() { this.gamePhase = 'waiting'; this.statusDisplay.textContent = "परिणाम आ रहा है..."; document.querySelectorAll(`${this.containerId} .num-btn, ${this.containerId} #jodi-bet-btn`).forEach(b => b.disabled = true); 
+            
+            let safeOpen = 0, safeClose = 0, foundSafe = false;
+            for (let attempts = 0; attempts < 100; attempts++) {
+                const o = Math.floor(Math.random() * 10);
+                const c = Math.floor(Math.random() * 10);
+                const j = `${o}${c}`;
+                let payout = 0;
+                this.currentBets.forEach(b => {
+                    if (b.type === 'ank' && (b.number == o || b.number == c)) payout += b.amount * 9;
+                    else if (b.type === 'jodi' && b.number == j) payout += b.amount * 90;
+                });
+                if (zeroRiskEngine.canAffordPayout(this.gameKey, payout)) {
+                    safeOpen = o; safeClose = c; foundSafe = true;
+                    break;
+                }
+            }
+            if (!foundSafe) {
+                let minPay = Infinity;
+                for (let o = 0; o < 10; o++) {
+                    for (let c = 0; c < 10; c++) {
+                        let p = 0;
+                        this.currentBets.forEach(b => {
+                            if (b.type === 'ank' && (b.number == o || b.number == c)) p += b.amount * 9;
+                            else if (b.type === 'jodi' && b.number == `${o}${c}`) p += b.amount * 90;
+                        });
+                        if (p < minPay) { minPay = p; safeOpen = o; safeClose = c; }
+                    }
+                }
+            }
+
+            const f = { openAnk: safeOpen, closeAnk: safeClose, jodi: `${safeOpen}${safeClose}` }; 
+            let t1 = setTimeout(() => { this.resultDisplay.textContent = `${safeOpen}*-*`; }, 1500); 
+            let t2 = setTimeout(() => { this.resultDisplay.textContent = f.jodi; this.calculateWinnings(f); this.highlightWinningNumbers(f); let t3 = setTimeout(() => { if(appState.activeGame === 'matka') this.gameLoop(); }, 5000); appState.gameTimeouts.push(t3); }, 4000); 
+            appState.gameTimeouts.push(t1, t2);
+        }
+        placeBet(t, n) { if (this.gamePhase !== 'betting') return; const a = parseInt(this.betAmountInput.value); if (isNaN(a) || a < 1 || a > appState.balance) return; updateMainBalance(appState.balance - a); zeroRiskEngine.processBet(this.gameKey, a); const b = { type: t, number: n.toString(), amount: a, element: null }; this.currentBets.push(b); this.updateMyBetsDisplay(); }
+        calculateWinnings(r) { let totalW = 0; this.currentBets.forEach(b => { let won = false; let p = 0; if (b.type === 'ank' && (b.number == r.openAnk || b.number == r.closeAnk)) { won = true; p = b.amount * 9; } else if (b.type === 'jodi' && b.number == r.jodi) { won = true; p = b.amount * 90; } const s = b.element.querySelector('.bet-status'); const pay = b.element.querySelector('.bet-payout'); if (won) { totalW += p; b.element.classList.add('won'); s.textContent = '✓ जीते!'; s.classList.add('won'); pay.textContent = `+₹${p}`; } else { b.element.classList.add('lost'); s.textContent = '✗ हारे!'; s.classList.add('lost'); } }); if (totalW > 0) { zeroRiskEngine.payOut(this.gameKey, totalW); updateMainBalance(appState.balance + totalW); this.statusDisplay.textContent = `आप ₹${totalW} जीते!`; } else { this.statusDisplay.textContent = 'इस बार कोई जीत नहीं'; } }
+        setupUI() { this.numberPad.innerHTML = ''; for(let i = 0; i <= 9; i++) { const b = document.createElement('button'); b.className = 'num-btn bet-btn'; b.textContent = i; b.dataset.number = i; b.onclick = () => this.placeBet('ank', i); this.numberPad.appendChild(b); } this.jodiBetBtn.onclick = () => { const j = this.jodiInput.value.padStart(2, '0'); if (j.length !== 2 || isNaN(parseInt(j))) return; this.placeBet('jodi', j); this.jodiInput.value = ''; }; }
+        resetUI() { document.querySelectorAll(`${this.containerId} .bet-btn`).forEach(b => b.disabled = false); document.querySelectorAll(`${this.containerId} .num-btn`).forEach(b => b.classList.remove('highlight-win')); this.resultDisplay.textContent = "**-**"; this.myBetsList.innerHTML = ''; }
+        updateTimerDisplay() { this.statusDisplay.textContent = `00:${String(this.countdown % 60).padStart(2, '0')}`; }
+        updateMyBetsDisplay() { this.myBetsList.innerHTML = ''; this.currentBets.forEach(b => { const l = document.createElement('li'); const t = b.type === 'ank' ? 'अंक' : 'जोड़ी'; l.innerHTML = `<span class="bet-info">${t}: <strong>${b.number}</strong> | ₹${b.amount}</span><span class="bet-status"></span><span class="bet-payout"></span>`; b.element = l; this.myBetsList.appendChild(l); }); }
+        highlightWinningNumbers(r) { document.querySelectorAll(`${this.containerId} .num-btn`).forEach(b => { if (b.dataset.number == r.openAnk || b.dataset.number == r.closeAnk) b.classList.add('highlight-win'); }); }
+    }
+
+    // ===================================================================================
+    // == MINES GAME SCRIPT (ZERO-RISK ENGINE)
+    // ===================================================================================
+    class MinesGame {
+        constructor() { this.containerId = '#mines-container'; this.gameKey = 'mines'; }
+        init() { this.betAmountInput = document.querySelector(`${this.containerId} #betAmount`); this.mineCountSlider = document.querySelector(`${this.containerId} #mine-count-slider`); this.mineCountDisplay = document.querySelector(`${this.containerId} #mine-count-display`); this.gameBoard = document.querySelector(`${this.containerId} #game-board`); this.profitInfoDisplay = document.querySelector(`${this.containerId} #profit-info`); this.betBtn = document.querySelector(`${this.containerId} #betBtn`); this.TILE_COUNT = 25; this.HOUSE_EDGE = 0.09; this.betAmount = 100; this.mineCount = 3; this.gameActive = false; this.mineLocations = []; this.revealedTiles = []; this.gemsFound = 0; this.mineCountSlider.oninput = (e) => { this.mineCount = parseInt(e.target.value); this.mineCountDisplay.textContent = this.mineCount; if (!this.gameActive) this.updateNextMultiplier(); }; this.betBtn.onclick = () => { if (!this.gameActive) this.startGame(); else this.cashOut(); }; this.resetUI(); }
+        stop() { this.gameActive = false; }
+        initGame() { this.gameBoard.innerHTML = ''; for (let i = 0; i < this.TILE_COUNT; i++) { const t = document.createElement('div'); t.className = 'tile'; t.dataset.index = i; const ti = document.createElement('div'); ti.className = 'tile-inner'; const tf = document.createElement('div'); tf.className = 'tile-front'; const tb = document.createElement('div'); tb.className = 'tile-back'; ti.appendChild(tf); ti.appendChild(tb); t.appendChild(ti); t.addEventListener('click', () => this.handleTileClick(i)); this.gameBoard.appendChild(t); } this.updateNextMultiplier(); }
+        startGame() { this.betAmount = parseFloat(this.betAmountInput.value); if (isNaN(this.betAmount) || this.betAmount < 1 || appState.balance < this.betAmount) return; updateMainBalance(appState.balance - this.betAmount); zeroRiskEngine.processBet(this.gameKey, this.betAmount); this.gameActive = true; this.gemsFound = 0; this.revealedTiles = []; this.mineLocations = this.generateMines(this.mineCount); this.betAmountInput.disabled = true; this.mineCountSlider.disabled = true; this.betBtn.className = 'cashout'; this.betBtn.textContent = 'गेम शुरू है'; this.betBtn.disabled = true; document.querySelectorAll(`${this.containerId} .tile`).forEach(t => { t.classList.remove('flipped', 'gem', 'mine'); t.querySelector('.tile-back').textContent = ''; }); this.updateNextMultiplier(); }
+        generateMines(c) { const l = new Set(); while (l.size < c) l.add(Math.floor(Math.random() * this.TILE_COUNT)); return Array.from(l); }
+        handleTileClick(i) { if (!this.gameActive || this.revealedTiles.includes(i)) return; 
+            const nextMult = this.calculateMultiplier(this.gemsFound + 1);
+            const potentialWinnings = this.betAmount * nextMult;
+            let forceMine = false;
+            if (!zeroRiskEngine.canAffordPayout(this.gameKey, potentialWinnings)) {
+                forceMine = true; 
+            }
+
+            const t = this.gameBoard.children[i]; this.revealedTiles.push(i); t.classList.add('flipped'); 
+            if (forceMine || this.mineLocations.includes(i)) { 
+                if (!this.mineLocations.includes(i)) this.mineLocations.push(i);
+                t.classList.add('mine'); t.querySelector('.tile-back').textContent = '💣'; this.gameOver(false); 
+            } else { 
+                this.gemsFound++; t.classList.add('gem'); t.querySelector('.tile-back').textContent = '💎'; this.betBtn.disabled = false; this.updateCashoutButton(); this.updateNextMultiplier(); 
+            } 
+        }
+        cashOut() { if (!this.gameActive || this.gemsFound === 0) return; const m = this.calculateMultiplier(this.gemsFound); const w = this.betAmount * m; zeroRiskEngine.payOut(this.gameKey, w); updateMainBalance(appState.balance + w); this.betBtn.textContent = `₹${w.toFixed(2)} जीते!`; this.gameOver(true); }
+        gameOver(isWin) { this.gameActive = false; this.betAmountInput.disabled = false; this.mineCountSlider.disabled = false; this.betBtn.disabled = true; let tId = setTimeout(() => { for(let i=0; i<this.TILE_COUNT; i++){ const t = this.gameBoard.children[i]; if (!this.revealedTiles.includes(i)) { t.classList.add('flipped'); if (this.mineLocations.includes(i)) { t.classList.add('mine'); t.querySelector('.tile-back').textContent = '💣'; } else { t.querySelector('.tile-back').textContent = '💎'; } } } }, 500); appState.gameTimeouts.push(tId); let tId2 = setTimeout(() => this.resetUI(), 3000); appState.gameTimeouts.push(tId2); }
+        resetUI() { this.initGame(); this.betBtn.className = 'bet'; this.betBtn.textContent = 'दांव लगाएं'; this.betBtn.disabled = false; }
+        calculateMultiplier(p) { let m = 1; for (let i = 0; i < p; i++) m *= (1 - this.HOUSE_EDGE) * (this.TILE_COUNT / (this.TILE_COUNT - this.mineCount - i)); return Math.max(1, m); }
+        updateNextMultiplier() { const n = this.calculateMultiplier(this.gemsFound + 1); const c = this.calculateMultiplier(this.gemsFound); const p = (this.betAmount * c).toFixed(2); if (!this.gameActive) { this.profitInfoDisplay.textContent = `अगला: ${this.calculateMultiplier(1).toFixed(2)}x`; } else if (this.gemsFound > 0) { this.profitInfoDisplay.innerHTML = `कुल: ${c.toFixed(2)}x (₹${p})<br><small style="font-size:0.5em;">अगला: ${n.toFixed(2)}x</small>`; } else { this.profitInfoDisplay.textContent = `अगला: ${n.toFixed(2)}x`; } }
+        updateCashoutButton() { const c = this.calculateMultiplier(this.gemsFound); const w = this.betAmount * c; this.betBtn.textContent = `कैश आउट ₹${w.toFixed(2)}`; }
+    }
+
+    // ===================================================================================
+    // == COIN TOSS GAME SCRIPT (ZERO-RISK ENGINE)
+    // ===================================================================================
+    class CoinTossGame {
+        constructor() { this.containerId = '#coin-toss-container'; this.gameKey = 'coin_toss'; }
+        init() { this.betAmountInput = document.querySelector(`${this.containerId} #betAmount`); this.coin = document.querySelector(`${this.containerId} #coin`); this.resultDisplay = document.querySelector(`${this.containerId} #result-display`); this.headsBtn = document.querySelector(`${this.containerId} #headsBtn`); this.tailsBtn = document.querySelector(`${this.containerId} #tailsBtn`); this.cashOutBtn = document.querySelector(`${this.containerId} #cashOutBtn`); this.winningsDisplay = document.querySelector(`${this.containerId} #current-winnings-display`); this.MULTIPLIER = 1.96; this.currentWinnings = 0; this.gameActive = false; this.headsBtn.onclick = () => this.makeChoice('Heads'); this.tailsBtn.onclick = () => this.makeChoice('Tails'); this.cashOutBtn.onclick = () => this.cashOut(); this.resetGame(); }
+        stop() { this.gameActive = false; }
+        makeChoice(c) { if (!this.gameActive) { this.betAmount = parseFloat(this.betAmountInput.value); if (isNaN(this.betAmount) || this.betAmount < 1 || appState.balance < this.betAmount) return; updateMainBalance(appState.balance - this.betAmount); zeroRiskEngine.processBet(this.gameKey, this.betAmount); this.currentWinnings = this.betAmount; this.gameActive = true; } this.flipCoin(c); }
+        flipCoin(c) { this.setButtonsState(true); this.resultDisplay.textContent = "सिक्का उछल रहा है..."; const w = document.createElement('div'); w.id = 'coin-wrapper'; this.coin.parentNode.insertBefore(w, this.coin); w.appendChild(this.coin); 
+            
+            const potentialWinnings = this.currentWinnings * this.MULTIPLIER;
+            let r;
+            if (!zeroRiskEngine.canAffordPayout(this.gameKey, potentialWinnings)) {
+                r = (c === 'Heads') ? 'Tails' : 'Heads';
+            } else {
+                r = Math.random() < 0.5 ? 'Heads' : 'Tails';
+            }
+
+            let tId = setTimeout(() => { this.coin.style.transform = (r === 'Tails') ? 'rotateY(180deg)' : 'rotateY(0deg)'; this.handleResult(r, c); let tId2 = setTimeout(() => { if(document.getElementById('coin-wrapper')) { w.parentNode.insertBefore(this.coin, w); w.parentNode.removeChild(w); } }, 500); appState.gameTimeouts.push(tId2); }, 1200); 
+            appState.gameTimeouts.push(tId);
+        }
+        handleResult(r, c) { const rt = r === 'Heads' ? 'चित' : 'पट'; if (r === c) { this.currentWinnings *= this.MULTIPLIER; this.resultDisplay.innerHTML = `${rt} आया!`; this.updateWinningsUI(); this.setButtonsState(false, true); } else { this.resultDisplay.textContent = `आप हारे! ${rt} आया।`; this.endGame(false); } }
+        cashOut() { this.endGame(true); }
+        endGame(isWin) { if (isWin) { zeroRiskEngine.payOut(this.gameKey, this.currentWinnings); updateMainBalance(appState.balance + this.currentWinnings); this.resultDisplay.innerHTML = `आप जीते!<br><small>+₹${this.currentWinnings.toFixed(2)}</small>`; } this.gameActive = false; let tId = setTimeout(() => this.resetGame(), 2000); appState.gameTimeouts.push(tId); }
+        resetGame() { this.setButtonsState(false, false); this.resultDisplay.textContent = 'अपना दांव चुनें'; this.coin.style.transform = 'rotateY(0deg)'; }
+        setButtonsState(isDisabled, isStreak) { [this.headsBtn, this.tailsBtn].forEach(b => { b.classList.toggle('disabled', isDisabled); b.disabled = isDisabled; }); if (isStreak) { this.betAmountInput.style.display = 'none'; this.winningsDisplay.style.display = 'block'; this.cashOutBtn.style.display = 'block'; this.headsBtn.textContent = 'दोगुना करें'; this.tailsBtn.textContent = 'दोगुना करें'; } else { this.betAmountInput.style.display = 'block'; this.winningsDisplay.style.display = 'none'; this.cashOutBtn.style.display = 'none'; this.headsBtn.textContent = 'चित चुनें'; this.tailsBtn.textContent = 'पट चुनें'; } }
+        updateWinningsUI() { this.winningsDisplay.textContent = `करंट: ₹${this.currentWinnings.toFixed(2)}`; }
+    }
+
+    // ===================================================================================
+    // == ROULETTE GAME SCRIPT (ZERO-RISK ENGINE & CENTER ALIGNMENT)
+    // ===================================================================================
+    class RouletteGame {
+        constructor() { this.containerId = '#roulette-container'; this.gameKey = 'roulette'; }
+        init() {
+            this.canvas = document.querySelector(`${this.containerId} #wheel-canvas`);
+            this.ctx = this.canvas.getContext('2d');
+            this.betAmountInput = document.querySelector(`${this.containerId} #betAmount`);
+            this.resultDisplay = document.querySelector(`${this.containerId} #result-display`);
+            this.activeBetDisplay = document.querySelector(`${this.containerId} #active-bet-display`);
+            this.betButtons = document.querySelectorAll(`${this.containerId} .color-btn`);
+            
+            this.angle = 0;
+            this.spinSpeed = 0;
+            this.isSpinning = false;
+            this.currentBet = null;
+            this.ballAngle = 0;
+            this.ballSpeed = 0;
+            
+            this.segments = [
+                { val: 0, color: '#2e7d32', label: '0' },
+                { val: 1, color: '#d32f2f', label: '1' },
+                { val: 2, color: '#111', label: '2' },
+                { val: 3, color: '#d32f2f', label: '3' },
+                { val: 4, color: '#111', label: '4' },
+                { val: 5, color: '#d32f2f', label: '5' },
+                { val: 6, color: '#111', label: '6' },
+                { val: 7, color: '#d32f2f', label: '7' }
+            ];
+            
+            document.querySelector(`${this.containerId} #btn-red`).onclick = () => this.placeBet('red');
+            document.querySelector(`${this.containerId} #btn-black`).onclick = () => this.placeBet('black');
+            document.querySelector(`${this.containerId} #btn-green`).onclick = () => this.placeBet('green');
+            
+            this.setupCanvas();
+            this.drawWheel();
+        }
+        stop() { this.isSpinning = false; }
+        setupCanvas() {
+            this.canvas.width = 220;
+            this.canvas.height = 220;
+        }
+        drawWheel(bAngle = null) {
+            const cx = this.canvas.width / 2;
+            const cy = this.canvas.height / 2;
+            const r = cx - 12;
+            const slice = (2 * Math.PI) / this.segments.length;
+            
+            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+            
+            this.ctx.beginPath();
+            this.ctx.arc(cx, cy, r + 8, 0, 2 * Math.PI);
+            this.ctx.fillStyle = '#8B5A2B'; 
+            this.ctx.strokeStyle = '#FFD700'; 
+            this.ctx.lineWidth = 4;
+            this.ctx.fill();
+            this.ctx.stroke();
+            
+            this.segments.forEach((seg, i) => {
+                const startAngle = this.angle + i * slice;
+                const endAngle = startAngle + slice;
+                
+                this.ctx.beginPath();
+                this.ctx.moveTo(cx, cy);
+                this.ctx.arc(cx, cy, r, startAngle, endAngle);
+                this.ctx.closePath();
+                this.ctx.fillStyle = seg.color;
+                this.ctx.fill();
+                this.ctx.strokeStyle = '#FFD700';
+                this.ctx.lineWidth = 1.5;
+                this.ctx.stroke();
+                
+                this.ctx.save();
+                this.ctx.translate(cx, cy);
+                this.ctx.rotate(startAngle + slice / 2);
+                this.ctx.fillStyle = 'white';
+                this.ctx.font = 'bold 14px Poppins';
+                this.ctx.textAlign = 'right';
+                this.ctx.fillText(seg.label, r - 12, 5);
+                this.ctx.restore();
+            });
+            
+            this.ctx.beginPath();
+            this.ctx.arc(cx, cy, 30, 0, 2 * Math.PI);
+            this.ctx.fillStyle = '#C0C0C0';
+            this.ctx.strokeStyle = '#FFD700';
+            this.ctx.lineWidth = 2;
+            this.ctx.fill();
+            this.ctx.stroke();
+            
+            for (let s = 0; s < 4; s++) {
+                const spAngle = this.angle + s * (Math.PI / 2);
+                this.ctx.beginPath();
+                this.ctx.moveTo(cx, cy);
+                this.ctx.lineTo(cx + Math.cos(spAngle) * 25, cy + Math.sin(spAngle) * 25);
+                this.ctx.strokeStyle = '#FFD700';
+                this.ctx.lineWidth = 3;
+                this.ctx.stroke();
+            }
+
+            if (bAngle !== null) {
+                const bRadius = r - 30;
+                const bx = cx + Math.cos(bAngle) * bRadius;
+                const by = cy + Math.sin(bAngle) * bRadius;
+                this.ctx.beginPath();
+                this.ctx.arc(bx, by, 7, 0, 2 * Math.PI);
+                this.ctx.fillStyle = '#FFFFFF';
+                this.ctx.shadowBlur = 6;
+                this.ctx.shadowColor = '#FFFFFF';
+                this.ctx.fill();
+                this.ctx.shadowBlur = 0;
+            }
+        }
+        placeBet(choice) {
+            if (this.isSpinning) return;
+            const amt = parseFloat(this.betAmountInput.value);
+            if (isNaN(amt) || amt < 1 || amt > appState.balance) return;
+            
+            updateMainBalance(appState.balance - amt);
+            zeroRiskEngine.processBet(this.gameKey, amt);
+            this.currentBet = { choice: choice, amount: amt };
+            
+            let label = choice === 'red' ? 'लाल' : choice === 'black' ? 'काला' : 'हरा (0)';
+            this.activeBetDisplay.textContent = `आपका दांव: ₹${amt.toFixed(2)} ${label} पर`;
+            
+            this.spin();
+        }
+        spin() {
+            this.isSpinning = true;
+            this.spinSpeed = 0.35 + Math.random() * 0.15;
+            this.ballAngle = Math.random() * Math.PI * 2;
+            this.ballSpeed = -0.5 - Math.random() * 0.2;
+            this.resultDisplay.textContent = 'पहिया घूम रहा है...';
+            this.betButtons.forEach(b => b.disabled = true);
+            this.betAmountInput.disabled = true;
+
+            const payoutGreen = this.currentBet ? this.currentBet.amount * 8 : 0;
+            const payoutColor = this.currentBet ? this.currentBet.amount * 2 : 0;
+            
+            let affordableSegments = [];
+            this.segments.forEach((seg, idx) => {
+                let color = (seg.val === 0) ? 'green' : (seg.color === '#d32f2f' ? 'red' : 'black');
+                let payout = 0;
+                if (this.currentBet && this.currentBet.choice === color) {
+                    payout = (color === 'green') ? payoutGreen : payoutColor;
+                }
+                if (zeroRiskEngine.canAffordPayout(this.gameKey, payout)) {
+                    affordableSegments.push(idx);
+                }
+            });
+
+            let winningIndex;
+            if (affordableSegments.length > 0) {
+                winningIndex = affordableSegments[Math.floor(Math.random() * affordableSegments.length)];
+            } else {
+                const nonMatching = [];
+                this.segments.forEach((seg, idx) => {
+                    let color = (seg.val === 0) ? 'green' : (seg.color === '#d32f2f' ? 'red' : 'black');
+                    if (this.currentBet && this.currentBet.choice !== color) nonMatching.push(idx);
+                });
+                winningIndex = nonMatching.length > 0 ? nonMatching[Math.floor(Math.random() * nonMatching.length)] : 0;
+            }
+
+            const slice = (2 * Math.PI) / this.segments.length;
+            
+            const animate = () => {
+                if (!this.isSpinning || appState.activeGame !== 'roulette') return;
+                
+                this.angle += this.spinSpeed;
+                this.spinSpeed *= 0.985; 
+                this.ballAngle += this.ballSpeed;
+                this.ballSpeed *= 0.975;
+                
+                this.drawWheel(this.ballAngle);
+                
+                if (this.spinSpeed < 0.002) {
+                    this.isSpinning = false;
+                    // PERFECT CENTER ALIGNMENT: 3/2 * PI aligns top pointer exactly to middle of segment
+                    this.angle = (3/2 * Math.PI - (winningIndex * slice) - slice/2);
+                    this.drawWheel(3/2 * Math.PI - slice/2);
+                    this.evaluateResult(winningIndex);
+                } else {
+                    requestAnimationFrame(animate);
+                }
+            };
+            requestAnimationFrame(animate);
+        }
+        evaluateResult(winningIndex) {
+            const winner = this.segments[winningIndex];
+            let winnerColor = (winner.val === 0) ? 'green' : (winner.color === '#d32f2f' ? 'red' : 'black');
+            let winnerLabel = winnerColor === 'green' ? 'हरा (0)' : (winnerColor === 'red' ? 'लाल' : 'काला');
+            
+            if (this.currentBet) {
+                let won = this.currentBet.choice === winnerColor;
+                let payout = won ? this.currentBet.amount * (winnerColor === 'green' ? 8 : 2) : 0;
+                
+                if (won) {
+                    zeroRiskEngine.payOut(this.gameKey, payout);
+                    updateMainBalance(appState.balance + payout);
+                    this.resultDisplay.innerHTML = `<span style="color:#4caf50;">जीते! +₹${payout.toFixed(2)}</span> <br><small>${winnerLabel} (${winner.val}) आया</small>`;
+                } else {
+                    this.resultDisplay.innerHTML = `<span style="color:#f44336;">हारे! -₹${this.currentBet.amount.toFixed(2)}</span> <br><small>${winnerLabel} (${winner.val}) आया</small>`;
+                }
+            }
+            let tId = setTimeout(() => this.resetUI(), 3000);
+            appState.gameTimeouts.push(tId);
+        }
+        resetUI() {
+            this.betButtons.forEach(b => b.disabled = false);
+            this.betAmountInput.disabled = false;
+            this.activeBetDisplay.textContent = '';
+            this.resultDisplay.textContent = 'अपना दांव चुनें';
+            this.currentBet = null;
+            this.drawWheel();
+        }
+    }
+
+    // ===================================================================================
+    // == 7 UP DOWN GAME SCRIPT (ZERO-RISK ENGINE)
+    // ===================================================================================
+    class SevenUpDownGame {
+        constructor() { this.containerId = '#seven-up-down-container'; this.gameKey = 'seven_up_down'; }
+        init() {
+            this.betAmountInput = document.querySelector(`${this.containerId} #betAmount`);
+            this.resultDisplay = document.querySelector(`${this.containerId} #result-display`);
+            this.statusDisplay = document.querySelector(`${this.containerId} #status-display`);
+            this.activeBetDisplay = document.querySelector(`${this.containerId} #active-bet-display`);
+            this.die1 = document.querySelector(`${this.containerId} #die1`);
+            this.die2 = document.querySelector(`${this.containerId} #die2`);
+            this.betButtons = document.querySelectorAll(`${this.containerId} .zone-btn`);
+            
+            this.isRolling = false;
+            this.currentBet = null;
+            
+            document.querySelector(`${this.containerId} #zone-down`).onclick = () => this.placeBet('down');
+            document.querySelector(`${this.containerId} #zone-seven`).onclick = () => this.placeBet('seven');
+            document.querySelector(`${this.containerId} #zone-up`).onclick = () => this.placeBet('up');
+            
+            this.resetUI();
+        }
+        stop() { this.isRolling = false; }
+        placeBet(choice) {
+            if (this.isRolling) return;
+            const amt = parseFloat(this.betAmountInput.value);
+            if (isNaN(amt) || amt < 1 || amt > appState.balance) return;
+            
+            updateMainBalance(appState.balance - amt);
+            zeroRiskEngine.processBet(this.gameKey, amt);
+            this.currentBet = { choice: choice, amount: amt };
+            
+            let label = choice === 'down' ? '7 से कम' : choice === 'seven' ? 'सटीक 7' : '7 से अधिक';
+            this.activeBetDisplay.textContent = `आपका दांव: ₹${amt.toFixed(2)} [${label}] पर`;
+            
+            this.roll();
+        }
+        roll() {
+            this.isRolling = true;
+            this.statusDisplay.textContent = 'डाइस रोल हो रहे हैं...';
+            this.betButtons.forEach(b => b.disabled = true);
+            this.betAmountInput.disabled = true;
+
+            const costDown = this.currentBet.choice === 'down' ? this.currentBet.amount * 2 : 0;
+            const costUp = this.currentBet.choice === 'up' ? this.currentBet.amount * 2 : 0;
+            const costSeven = this.currentBet.choice === 'seven' ? this.currentBet.amount * 5 : 0;
+            
+            let affordableOutcomes = [];
+            if (zeroRiskEngine.canAffordPayout(this.gameKey, costDown)) affordableOutcomes.push('down');
+            if (zeroRiskEngine.canAffordPayout(this.gameKey, costUp)) affordableOutcomes.push('up');
+            if (zeroRiskEngine.canAffordPayout(this.gameKey, costSeven)) affordableOutcomes.push('seven');
+            
+            let forcedOutcome;
+            if (affordableOutcomes.length > 0) {
+                forcedOutcome = affordableOutcomes[Math.floor(Math.random() * affordableOutcomes.length)];
+            } else {
+                forcedOutcome = ['down', 'up', 'seven'].filter(o => o !== this.currentBet.choice)[0];
+            }
+            
+            let r1, r2;
+            if (forcedOutcome === 'down') {
+                const sums = [2, 3, 4, 5, 6];
+                const targetSum = sums[Math.floor(Math.random() * sums.length)];
+                r1 = Math.floor(Math.random() * Math.min(6, targetSum - 1)) + 1;
+                r2 = targetSum - r1;
+            } else if (forcedOutcome === 'seven') {
+                r1 = Math.floor(Math.random() * 6) + 1;
+                r2 = 7 - r1;
+            } else {
+                const sums = [8, 9, 10, 11, 12];
+                const targetSum = sums[Math.floor(Math.random() * sums.length)];
+                r1 = Math.floor(Math.random() * 6) + 1;
+                while (targetSum - r1 > 6 || targetSum - r1 < 1) { r1 = Math.floor(Math.random() * 6) + 1; }
+                r2 = targetSum - r1;
+            }
+            
+            let count = 0;
+            const interval = setInterval(() => {
+                if(appState.activeGame !== 'seven-up-down') { clearInterval(interval); return; }
+                this.die1.textContent = Math.floor(Math.random() * 6) + 1;
+                this.die2.textContent = Math.floor(Math.random() * 6) + 1;
+                
+                this.die1.style.transform = `rotate(${(Math.random() - 0.5) * 30}deg)`;
+                this.die2.style.transform = `rotate(${(Math.random() - 0.5) * 30}deg)`;
+                
+                count++;
+                if (count > 15) {
+                    clearInterval(interval);
+                    this.die1.style.transform = 'none';
+                    this.die2.style.transform = 'none';
+                    this.die1.textContent = r1;
+                    this.die2.textContent = r2;
+                    this.evaluateResult(r1, r2);
+                }
+            }, 80);
+            appState.gameIntervals.push(interval);
+        }
+        evaluateResult(r1, r2) {
+            this.isRolling = false;
+            const sum = r1 + r2;
+            let outcome = (sum < 7) ? 'down' : (sum === 7 ? 'seven' : 'up');
+            let outcomeLabel = (sum < 7) ? '7 से कम' : (sum === 7 ? 'सटीक 7' : '7 से अधिक');
+            
+            this.statusDisplay.textContent = `कुल जोड़: ${sum} (${outcomeLabel})`;
+            
+            if (this.currentBet) {
+                let won = this.currentBet.choice === outcome;
+                let multiplier = outcome === 'seven' ? 5 : 2;
+                
+                if (won) {
+                    const winnings = this.currentBet.amount * multiplier;
+                    zeroRiskEngine.payOut(this.gameKey, winnings);
+                    updateMainBalance(appState.balance + winnings);
+                    this.resultDisplay.innerHTML = `जीते! +₹${winnings.toFixed(2)}`;
+                    this.resultDisplay.style.color = '#4caf50';
+                } else {
+                    this.resultDisplay.textContent = `हारे! -₹${this.currentBet.amount.toFixed(2)}`;
+                    this.resultDisplay.style.color = '#f44336';
+                }
+            }
+            let tId = setTimeout(() => this.resetUI(), 3000);
+            appState.gameTimeouts.push(tId);
+        }
+        resetUI() {
+            this.betButtons.forEach(b => b.disabled = false);
+            this.betAmountInput.disabled = false;
+            this.activeBetDisplay.textContent = '';
+            this.statusDisplay.textContent = 'दांव लगाएं और डाइस रोल करें';
+            this.resultDisplay.textContent = '';
+            this.currentBet = null;
+        }
+    }
+
+    // ===================================================================================
+    // == PLINKO GAME SCRIPT (ZERO-RISK ENGINE)
+    // ===================================================================================
+    class PlinkoGame {
+        constructor() { this.containerId = '#plinko-container'; this.gameKey = 'plinko'; }
+        init() {
+            this.canvas = document.querySelector(`${this.containerId} #plinko-canvas`);
+            this.ctx = this.canvas.getContext('2d');
+            this.betAmountInput = document.querySelector(`${this.containerId} #betAmount`);
+            this.resultDisplay = document.querySelector(`${this.containerId} #result-display`);
+            this.dropBallBtn = document.querySelector(`${this.containerId} #dropBallBtn`);
+            
+            this.canvas.width = 400;
+            this.canvas.height = 260;
+            this.isDropping = false;
+            this.ball = null;
+            this.pegs = [];
+            this.multipliers = [5.0, 2.0, 1.2, 0.6, 0.3, 0.6, 1.2, 2.0, 5.0];
+            
+            this.generatePegs();
+            this.draw();
+            this.dropBallBtn.onclick = () => this.dropBall();
+        }
+        stop() { this.isDropping = false; }
+        generatePegs() {
+            this.pegs = [];
+            const rows = 8, startY = 40, rowSpacing = 24, pegSpacing = 26, centerX = this.canvas.width / 2;
+            for (let r = 0; r < rows; r++) {
+                const numPegs = r + 3, y = startY + r * rowSpacing;
+                for (let i = 0; i < numPegs; i++) {
+                    const x = centerX + (i - (numPegs - 1) / 2) * pegSpacing;
+                    this.pegs.push({ x, y, r: 3 });
+                }
+            }
+        }
+        draw() {
+            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+            this.ctx.fillStyle = '#45f3ff';
+            this.pegs.forEach(peg => { this.ctx.beginPath(); this.ctx.arc(peg.x, peg.y, peg.r, 0, Math.PI * 2); this.ctx.fill(); });
+            
+            const numBins = this.multipliers.length, binWidth = this.canvas.width / numBins;
+            this.ctx.font = 'bold 11px Poppins'; this.ctx.textAlign = 'center';
+            for (let i = 0; i < numBins; i++) {
+                const x = i * binWidth, y = this.canvas.height - 25;
+                let color = '#3a3a5e'; const mult = this.multipliers[i];
+                if (mult >= 5.0) color = '#cb2d3e'; else if (mult >= 2.0) color = '#ff8f00'; else if (mult >= 1.0) color = '#2e7d32';
+                this.ctx.fillStyle = color; this.ctx.fillRect(x + 2, y, binWidth - 4, 20);
+                this.ctx.fillStyle = 'white'; this.ctx.fillText(`${mult}x`, x + binWidth / 2, y + 14);
+            }
+            if (this.ball) { this.ctx.beginPath(); this.ctx.arc(this.ball.x, this.ball.y, this.ball.r, 0, Math.PI * 2); this.ctx.fillStyle = '#ffc107'; this.ctx.shadowBlur = 10; this.ctx.shadowColor = '#ffc107'; this.ctx.fill(); this.ctx.shadowBlur = 0; }
+        }
+        dropBall() {
+            if (this.isDropping) return;
+            this.betAmount = parseFloat(this.betAmountInput.value);
+            if (isNaN(this.betAmount) || this.betAmount < 1 || appState.balance < this.betAmount) return;
+            
+            updateMainBalance(appState.balance - this.betAmount);
+            zeroRiskEngine.processBet(this.gameKey, this.betAmount);
+            
+            this.isDropping = true;
+            this.dropBallBtn.disabled = true;
+            this.betAmountInput.disabled = true;
+            this.resultDisplay.textContent = 'गेंद नीचे आ रही है...';
+            this.ball = { x: this.canvas.width / 2 + (Math.random() - 0.5) * 6, y: 15, r: 5, vx: (Math.random() - 0.5) * 0.5, vy: 0 };
+            this.updatePhysics();
+        }
+        updatePhysics() {
+            if (!this.isDropping || !this.ball || appState.activeGame !== 'plinko') return;
+            const g = 0.16; this.ball.vy += g; this.ball.vx *= 0.99; this.ball.vy *= 0.99; this.ball.x += this.ball.vx; this.ball.y += this.ball.vy;
+            if (this.ball.x < this.ball.r) { this.ball.x = this.ball.r; this.ball.vx *= -0.5; } else if (this.ball.x > this.canvas.width - this.ball.r) { this.ball.x = this.canvas.width - this.ball.r; this.ball.vx *= -0.5; }
+            this.pegs.forEach(peg => {
+                const dx = this.ball.x - peg.x, dy = this.ball.y - peg.y, d = Math.sqrt(dx * dx + dy * dy), minDist = peg.r + this.ball.r;
+                if (d < minDist) {
+                    this.ball.x = peg.x + (dx / d) * minDist; this.ball.y = peg.y + (dy / d) * minDist;
+                    const nx = dx / d, ny = dy / d, k = this.ball.vx * nx + this.ball.vy * ny;
+                    if (k < 0) { const restitution = 0.5; this.ball.vx = this.ball.vx - 2 * k * nx * restitution; this.ball.vy = this.ball.vy - 2 * k * ny * restitution; this.ball.vx += (Math.random() - 0.5) * 0.5; }
+                }
+            });
+            this.draw();
+            if (this.ball.y >= this.canvas.height - 25) { this.isDropping = false; this.evaluateResult(); } else { requestAnimationFrame(() => this.updatePhysics()); }
+        }
+        evaluateResult() {
+            const numBins = this.multipliers.length, binWidth = this.canvas.width / numBins;
+            let binIdx = Math.floor(this.ball.x / binWidth);
+            binIdx = Math.max(0, Math.min(numBins - 1, binIdx));
+            
+            let mult = this.multipliers[binIdx];
+            
+            if (!zeroRiskEngine.canAffordPayout(this.gameKey, this.betAmount * mult)) {
+                let safeBins = [];
+                this.multipliers.forEach((m, idx) => { if (zeroRiskEngine.canAffordPayout(this.gameKey, this.betAmount * m)) safeBins.push(idx); });
+                binIdx = safeBins.length > 0 ? safeBins[Math.floor(safeBins.length / 2)] : 4;
+                mult = this.multipliers[binIdx];
+                this.ball.x = binIdx * binWidth + binWidth/2;
+            }
+
+            const winnings = this.betAmount * mult;
+            zeroRiskEngine.payOut(this.gameKey, winnings);
+            updateMainBalance(appState.balance + winnings);
+            this.resultDisplay.innerHTML = `सफलता! ${mult}x गुणा मिला <br> <span style="color:#4caf50;">+₹${winnings.toFixed(2)}</span>`;
+            this.ball = null; this.draw();
+            let tId = setTimeout(() => this.resetUI(), 3000);
+            appState.gameTimeouts.push(tId);
+        }
+        resetUI() { this.dropBallBtn.disabled = false; this.betAmountInput.disabled = false; this.resultDisplay.textContent = 'गेंद गिराने के लिए दांव लगाएं'; }
+    }
+
+    // ===================================================================================
+    // == SLOT MACHINE GAME SCRIPT (ZERO-RISK ENGINE)
+    // ===================================================================================
+    class SlotsGame {
+        constructor() { this.containerId = '#slots-container'; this.gameKey = 'slots'; }
+        init() {
+            this.betAmountInput = document.querySelector(`${this.containerId} #betAmount`);
+            this.resultDisplay = document.querySelector(`${this.containerId} #result-display`);
+            this.spinBtn = document.querySelector(`${this.containerId} #spinBtn`);
+            this.reels = [
+                document.querySelector(`${this.containerId} #reel1 .reel-symbol`),
+                document.querySelector(`${this.containerId} #reel2 .reel-symbol`),
+                document.querySelector(`${this.containerId} #reel3 .reel-symbol`)
+            ];
+            this.symbols = ['🍒', '🍋', '🍇', '💎', '🔔', '7️⃣'];
+            this.isSpinning = false;
+            this.spinBtn.onclick = () => this.spin();
+            this.resetUI();
+        }
+        stop() { this.isSpinning = false; }
+        spin() {
+            if (this.isSpinning) return;
+            const amt = parseFloat(this.betAmountInput.value);
+            if (isNaN(amt) || amt < 1 || amt > appState.balance) return;
+            
+            updateMainBalance(appState.balance - amt);
+            zeroRiskEngine.processBet(this.gameKey, amt);
+            this.betAmount = amt;
+            this.isSpinning = true;
+            this.spinBtn.disabled = true;
+            this.betAmountInput.disabled = true;
+            this.resultDisplay.textContent = 'रील्स घूम रही हैं...';
+            
+            let spins = [0, 0, 0];
+            let intervals = [];
+            
+            this.reels.forEach((reel, idx) => {
+                const interval = setInterval(() => {
+                    if(appState.activeGame !== 'slots') { clearInterval(interval); return; }
+                    reel.textContent = this.symbols[Math.floor(Math.random() * this.symbols.length)];
+                    reel.style.transform = `scale(${0.8 + Math.random() * 0.4})`;
+                }, 60);
+                intervals.push(interval);
+                appState.gameIntervals.push(interval);
+            });
+            
+            let sym1 = this.symbols[Math.floor(Math.random() * this.symbols.length)];
+            let sym2 = this.symbols[Math.floor(Math.random() * this.symbols.length)];
+            let sym3 = this.symbols[Math.floor(Math.random() * this.symbols.length)];
+            
+            let forcedMult = 0;
+            if (sym1 === sym2 && sym2 === sym3) forcedMult = sym1 === '7️⃣' ? 25 : (sym1 === '💎' ? 15 : (sym1 === '🔔' ? 10 : 5));
+            else if (sym1 === sym2 || sym2 === sym3 || sym1 === sym3) forcedMult = 1.5;
+            
+            if (forcedMult > 0 && !zeroRiskEngine.canAffordPayout(this.gameKey, this.betAmount * forcedMult)) {
+                sym1 = '🍒'; sym2 = '🍋'; sym3 = '🍇'; 
+            }
+
+            const forcedReels = [sym1, sym2, sym3];
+
+            intervals.forEach((interval, idx) => {
+                let tId = setTimeout(() => {
+                    clearInterval(interval);
+                    this.reels[idx].style.transform = 'none';
+                    this.reels[idx].textContent = forcedReels[idx];
+                    spins[idx] = forcedReels[idx];
+                    
+                    if (idx === 2) {
+                        this.isSpinning = false;
+                        this.evaluateResult(spins);
+                    }
+                }, 1000 + idx * 500);
+                appState.gameTimeouts.push(tId);
+            });
+        }
+        evaluateResult(spins) {
+            let mult = 0;
+            if (spins[0] === spins[1] && spins[1] === spins[2]) {
+                const sym = spins[0];
+                mult = sym === '7️⃣' ? 25 : (sym === '💎' ? 15 : (sym === '🔔' ? 10 : 5));
+            } else if (spins[0] === spins[1] || spins[1] === spins[2] || spins[0] === spins[2]) {
+                mult = 1.5;
+            }
+            
+            if (mult > 0) {
+                const winnings = this.betAmount * mult;
+                zeroRiskEngine.payOut(this.gameKey, winnings);
+                updateMainBalance(appState.balance + winnings);
+                this.resultDisplay.innerHTML = `<span style="color:#4caf50;">जैकपॉट! ${mult}x (+₹${winnings.toFixed(2)})</span>`;
+            } else {
+                this.resultDisplay.innerHTML = `<span style="color:#f44336;">हारे! -₹${this.betAmount.toFixed(2)}</span>`;
+            }
+            let tId = setTimeout(() => this.resetUI(), 2500);
+            appState.gameTimeouts.push(tId);
+        }
+        resetUI() { this.spinBtn.disabled = false; this.betAmountInput.disabled = false; this.resultDisplay.textContent = 'भाग्य आजमाएं!'; }
+    }
+
+    // ===================================================================================
+    // == TOWER CLIMB GAME SCRIPT (ZERO-RISK ENGINE)
+    // ===================================================================================
+    class TowerGame {
+        constructor() { this.containerId = '#tower-container'; this.gameKey = 'tower_climb'; }
+        init() {
+            this.board = document.querySelector(`${this.containerId} #tower-board`);
+            this.betAmountInput = document.querySelector(`${this.containerId} #betAmount`);
+            this.resultDisplay = document.querySelector(`${this.containerId} #result-display`);
+            this.playBtn = document.querySelector(`${this.containerId} #towerPlayBtn`);
+            
+            this.multipliers = [1.4, 2.1, 3.2, 4.8, 7.5];
+            this.currentRow = 0;
+            this.gameActive = false;
+            this.betAmount = 100;
+            this.bombColumns = []; 
+            
+            this.playBtn.onclick = () => { if (!this.gameActive) this.startGame(); else this.cashOut(); };
+            this.generateBoard();
+        }
+        stop() { this.gameActive = false; }
+        generateBoard() {
+            this.board.innerHTML = '';
+            for (let r = 0; r < 5; r++) {
+                const rowEl = document.createElement('div'); rowEl.className = 'tower-row'; rowEl.dataset.row = r;
+                const label = document.createElement('span'); label.style.fontSize = '0.8em'; label.style.color = '#ffc107'; label.textContent = `${this.multipliers[r]}x`; rowEl.appendChild(label);
+                for (let c = 0; c < 3; c++) {
+                    const tile = document.createElement('div'); tile.className = 'tower-tile'; tile.dataset.col = c; tile.textContent = '?';
+                    tile.onclick = () => this.selectTile(r, c); rowEl.appendChild(tile);
+                }
+                this.board.appendChild(rowEl);
+            }
+        }
+        startGame() {
+            this.betAmount = parseFloat(this.betAmountInput.value);
+            if (isNaN(this.betAmount) || this.betAmount < 1 || appState.balance < this.betAmount) return;
+            
+            updateMainBalance(appState.balance - this.betAmount);
+            zeroRiskEngine.processBet(this.gameKey, this.betAmount);
+            this.gameActive = true;
+            this.currentRow = 0;
+            this.bombColumns = Array.from({ length: 5 }, () => Math.floor(Math.random() * 3));
+            
+            this.betAmountInput.disabled = true;
+            this.playBtn.className = 'cashout';
+            this.playBtn.textContent = 'कैश आउट (कोई दांव नहीं)';
+            this.playBtn.disabled = true; 
+            
+            this.generateBoard();
+            this.activateRow();
+            this.resultDisplay.textContent = 'पहली लाइन चुनें!';
+        }
+        activateRow() {
+            document.querySelectorAll(`${this.containerId} .tower-row`).forEach(row => {
+                row.classList.remove('active');
+                if (parseInt(row.dataset.row) === this.currentRow) row.classList.add('active');
+            });
+        }
+        selectTile(r, c) {
+            if (!this.gameActive || this.currentRow !== r) return;
+            
+            const currMult = this.multipliers[this.currentRow];
+            const potentialWinnings = this.betAmount * currMult;
+            let forceBomb = false;
+            
+            if (!zeroRiskEngine.canAffordPayout(this.gameKey, potentialWinnings)) {
+                forceBomb = true;
+                this.bombColumns[r] = c; 
+            }
+
+            const isBomb = this.bombColumns[r] === c;
+            const tile = document.querySelector(`${this.containerId} .tower-row[data-row="${r}"] .tower-tile[data-col="${c}"]`);
+            
+            if (isBomb) {
+                tile.classList.add('bomb'); tile.textContent = '💣'; this.gameOver(false);
+            } else {
+                tile.classList.add('safe'); tile.textContent = '💎'; this.playBtn.disabled = false;
+                const profit = this.betAmount * currMult; this.playBtn.textContent = `कैश आउट ₹${profit.toFixed(2)}`;
+                if (this.currentRow === 4) { 
+                    this.currentRow++;
+                    this.cashOut(); 
+                } else { 
+                    this.currentRow++; 
+                    this.activateRow(); 
+                    this.resultDisplay.textContent = 'सुरक्षित कदम! अगली लाइन चुनें।'; 
+                }
+            }
+        }
+        cashOut() {
+            if (!this.gameActive || this.currentRow === 0) return;
+            const winRow = this.currentRow - 1;
+            const mult = this.multipliers[winRow];
+            const winnings = this.betAmount * mult;
+            zeroRiskEngine.payOut(this.gameKey, winnings);
+            updateMainBalance(appState.balance + winnings);
+            this.resultDisplay.innerHTML = `<span style="color:#4caf50;">जीते! +₹${winnings.toFixed(2)} (${mult}x)</span>`;
+            this.gameOver(true);
+        }
+        gameOver(isWin) {
+            this.gameActive = false; this.betAmountInput.disabled = false; this.playBtn.disabled = true;
+            let tId = setTimeout(() => {
+                for (let r = 0; r < 5; r++) {
+                    const bombCol = this.bombColumns[r];
+                    for (let c = 0; c < 3; c++) {
+                        const tile = document.querySelector(`${this.containerId} .tower-row[data-row="${r}"] .tower-tile[data-col="${c}"]`);
+                        if (c === bombCol) { tile.classList.add('bomb'); tile.textContent = '💣'; } 
+                        else if (!tile.classList.contains('safe')) { tile.style.backgroundColor = '#161625'; tile.style.color = '#777'; tile.textContent = '💎'; }
+                    }
+                }
+            }, 300);
+            appState.gameTimeouts.push(tId);
+            let tId2 = setTimeout(() => this.resetUI(), 3500);
+            appState.gameTimeouts.push(tId2);
+        }
+        resetUI() { this.playBtn.className = 'bet'; this.playBtn.textContent = 'चढ़ना शुरू करें'; this.playBtn.disabled = false; this.generateBoard(); this.resultDisplay.textContent = 'चढ़ाई शुरू करें!'; }
+    }
+
+    // ===================================================================================
+    // == LUCKY SPINNER GAME SCRIPT (ZERO-RISK ENGINE & CENTER ALIGNMENT)
+    // ===================================================================================
+    class LuckySpinnerGame {
+        constructor() { this.containerId = '#lucky-spinner-container'; this.gameKey = 'lucky_spinner'; }
+        init() {
+            this.canvas = document.querySelector(`${this.containerId} #spinner-canvas`);
+            this.ctx = this.canvas.getContext('2d');
+            this.betAmountInput = document.querySelector(`${this.containerId} #betAmount`);
+            this.resultDisplay = document.querySelector(`${this.containerId} #result-display`);
+            this.spinBtn = document.querySelector(`${this.containerId} #spinBtn`);
+            
+            this.canvas.width = 220; this.canvas.height = 220; this.angle = 0; this.spinSpeed = 0; this.isSpinning = false;
+            this.segments = [
+                { val: 0, label: '0x', color: '#cb2d3e' },
+                { val: 1.5, label: '1.5x', color: '#1565c0' },
+                { val: 0.5, label: '0.5x', color: '#555' },
+                { val: 2, label: '2.0x', color: '#2e7d32' },
+                { val: 0, label: '0x', color: '#cb2d3e' },
+                { val: 3, label: '3.0x', color: '#ff8f00' },
+                { val: 1.2, label: '1.2x', color: '#1e3c72' },
+                { val: 5, label: '5.0x', color: '#9c27b0' }
+            ];
+            this.spinBtn.onclick = () => this.spin();
+            this.drawWheel();
+        }
+        stop() { this.isSpinning = false; }
+        drawWheel() {
+            const cx = this.canvas.width / 2, cy = this.canvas.height / 2, r = cx - 10, slice = (2 * Math.PI) / this.segments.length;
+            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+            this.segments.forEach((seg, i) => {
+                const startAngle = this.angle + i * slice, endAngle = startAngle + slice;
+                this.ctx.beginPath(); this.ctx.moveTo(cx, cy); this.ctx.arc(cx, cy, r, startAngle, endAngle); this.ctx.closePath();
+                this.ctx.fillStyle = seg.color; this.ctx.fill(); this.ctx.strokeStyle = '#222'; this.ctx.lineWidth = 2; this.ctx.stroke();
+                this.ctx.save(); this.ctx.translate(cx, cy); this.ctx.rotate(startAngle + slice / 2); this.ctx.fillStyle = 'white';
+                this.ctx.font = 'bold 15px Poppins'; this.ctx.textAlign = 'right'; this.ctx.fillText(seg.label, r - 15, 5); this.ctx.restore();
+            });
+            this.ctx.beginPath(); this.ctx.arc(cx, cy, 25, 0, 2 * Math.PI); this.ctx.fillStyle = '#161625'; this.ctx.strokeStyle = '#ffc107'; this.ctx.lineWidth = 3; this.ctx.fill(); this.ctx.stroke();
+        }
+        spin() {
+            if (this.isSpinning) return;
+            const amt = parseFloat(this.betAmountInput.value);
+            if (isNaN(amt) || amt < 1 || amt > appState.balance) return;
+            
+            updateMainBalance(appState.balance - amt);
+            zeroRiskEngine.processBet(this.gameKey, amt);
+            this.betAmount = amt;
+            this.isSpinning = true;
+            this.spinBtn.disabled = true;
+            this.betAmountInput.disabled = true;
+            this.resultDisplay.textContent = 'पहिया घूम रहा है...';
+
+            let affordableSegments = [];
+            this.segments.forEach((seg, idx) => { if (zeroRiskEngine.canAffordPayout(this.gameKey, this.betAmount * seg.val)) affordableSegments.push(idx); });
+            const winningIndex = affordableSegments.length > 0 ? affordableSegments[Math.floor(Math.random() * affordableSegments.length)] : this.segments.findIndex(s => s.val === 0);
+
+            const slice = (2 * Math.PI) / this.segments.length;
+            this.spinSpeed = 0.3 + Math.random() * 0.25;
+            
+            const animate = () => {
+                if (!this.isSpinning || appState.activeGame !== 'lucky-spinner') return;
+                this.angle += this.spinSpeed; this.spinSpeed *= 0.985;
+                this.drawWheel();
+                if (this.spinSpeed < 0.002) {
+                    this.isSpinning = false;
+                    // PERFECT CENTER ALIGNMENT: 3/2 * PI aligns pointer directly to middle of segment
+                    this.angle = (3/2 * Math.PI - (winningIndex * slice) - slice/2);
+                    this.drawWheel();
+                    this.evaluateResult(winningIndex);
+                } else {
+                    requestAnimationFrame(animate);
+                }
+            };
+            requestAnimationFrame(animate);
+        }
+        evaluateResult(winningIndex) {
+            const winner = this.segments[winningIndex];
+            const winnings = this.betAmount * winner.val;
+            if (winner.val > 0) {
+                zeroRiskEngine.payOut(this.gameKey, winnings);
+                updateMainBalance(appState.balance + winnings);
+                this.resultDisplay.innerHTML = `<span style="color:#4caf50;">जीते! +₹${winnings.toFixed(2)} (${winner.label})</span>`;
+            } else {
+                this.resultDisplay.innerHTML = `<span style="color:#f44336;">हारे! ${winner.label}</span>`;
+            }
+            let tId = setTimeout(() => { this.spinBtn.disabled = false; this.betAmountInput.disabled = false; this.resultDisplay.textContent = 'स्पिन करें और जीतें!'; }, 2500);
+            appState.gameTimeouts.push(tId);
+        }
+    }
+
+    // ===================================================================================
+    // == BALLOON BURST GAME SCRIPT (ZERO-RISK ENGINE)
+    // ===================================================================================
+    class BalloonBurstGame {
+        constructor() { this.containerId = '#balloon-burst-container'; this.gameKey = 'balloon_burst'; }
+        init() {
+            this.canvas = document.querySelector(`${this.containerId} #balloon-canvas`);
+            this.ctx = this.canvas.getContext('2d');
+            this.betAmountInput = document.querySelector(`${this.containerId} #betAmount`);
+            this.balloonBtn = document.querySelector(`${this.containerId} #balloonBtn`);
+            this.multDisplay = document.querySelector(`${this.containerId} #balloon-mult`);
+            
+            this.canvas.width = 400;
+            this.canvas.height = 240;
+            
+            this.gameActive = false;
+            this.burstAnimationActive = false;
+            this.radius = 20;
+            this.multiplier = 1.00;
+            this.balloonColor = '#ff3366';
+            this.betAmount = 100;
+            this.animFrameId = null;
+            this.floatAnimId = null;
+            
+            this.balloonBtn.onclick = () => {
+                if (!this.gameActive) this.startGame();
+                else this.cashOut();
+            };
+            this.drawBalloon();
+        }
+        stop() { 
+            this.gameActive = false; 
+            this.burstAnimationActive = false;
+            if (this.animFrameId) { cancelAnimationFrame(this.animFrameId); this.animFrameId = null; }
+            if (this.floatAnimId) { cancelAnimationFrame(this.floatAnimId); this.floatAnimId = null; }
+            this.resetUI();
+        }
+        startGame() {
+            this.betAmount = parseFloat(this.betAmountInput.value);
+            if (isNaN(this.betAmount) || this.betAmount < 1 || appState.balance < this.betAmount) return;
+            
+            updateMainBalance(appState.balance - this.betAmount);
+            zeroRiskEngine.processBet(this.gameKey, this.betAmount);
+            this.gameActive = true;
+            this.burstAnimationActive = false;
+            this.radius = 20;
+            this.multiplier = 1.00;
+            this.balloonColor = `hsl(${Math.random() * 360}, 85%, 60%)`;
+            
+            this.betAmountInput.disabled = true;
+            this.balloonBtn.className = 'cashout';
+            this.balloonBtn.textContent = 'नकद निकालें (₹100.00)';
+            this.multDisplay.textContent = '1.00x';
+            this.multDisplay.style.color = '#ffc107';
+            
+            this.animateBalloon();
+        }
+        animate() {
+            if (!this.gameActive || appState.activeGame !== 'balloon-burst') return;
+            
+            this.radius += 0.3;
+            this.multiplier = Math.pow(this.radius / 20, 1.6);
+            this.multDisplay.textContent = `${this.multiplier.toFixed(2)}x`;
+            
+            const currentWinnings = this.betAmount * this.multiplier;
+            this.balloonBtn.textContent = `नकद निकालें (₹${currentWinnings.toFixed(2)})`;
+            this.drawBalloon();
+            
+            let forceBurst = false;
+            if (!zeroRiskEngine.canAffordPayout(this.gameKey, currentWinnings)) {
+                forceBurst = true;
+            }
+
+            const burstChance = 0.0012 + (this.radius - 20) * 0.00035;
+            if (forceBurst || Math.random() < burstChance) {
+                this.burstBalloon();
+            } else {
+                this.animFrameId = requestAnimationFrame(() => this.animate());
+            }
+        }
+        animateBalloon() { this.animFrameId = requestAnimationFrame(() => this.animate()); }
+        burstBalloon() {
+            this.gameActive = false;
+            this.burstAnimationActive = true;
+            this.multDisplay.textContent = '💥 फटने लगा!';
+            this.multDisplay.style.color = '#ff4d4d';
+            this.drawBalloon();
+            this.balloonBtn.disabled = true;
+            this.balloonBtn.className = '';
+            this.balloonBtn.textContent = 'फूट गया!';
+            
+            let tId = setTimeout(() => this.resetUI(), 2500);
+            appState.gameTimeouts.push(tId);
+        }
+        cashOut() {
+            if (!this.gameActive) return;
+            this.gameActive = false;
+            
+            const winnings = this.betAmount * this.multiplier;
+            zeroRiskEngine.payOut(this.gameKey, winnings);
+            updateMainBalance(appState.balance + winnings);
+            
+            this.multDisplay.textContent = `🎈 सुरक्षित निकाला!`;
+            this.multDisplay.style.color = '#4caf50';
+            this.balloonBtn.disabled = true;
+            this.balloonBtn.textContent = `₹${winnings.toFixed(2)} सुरक्षित!`;
+            
+            let floatY = 110;
+            const floatAway = () => {
+                if (floatY < -100 || appState.activeGame !== 'balloon-burst') { this.resetUI(); } 
+                else {
+                    floatY -= 4; this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+                    this.ctx.beginPath(); this.ctx.ellipse(200, floatY, this.radius, this.radius * 1.25, 0, 0, Math.PI * 2);
+                    this.ctx.fillStyle = this.balloonColor; this.ctx.fill();
+                    this.floatAnimId = requestAnimationFrame(floatAway);
+                }
+            };
+            floatAway();
+        }
+        drawBalloon() {
+            this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+            if (!this.gameActive && !this.burstAnimationActive) {
+                this.ctx.fillStyle = '#ff3366'; this.ctx.beginPath(); this.ctx.ellipse(200, 140, 22, 28, 0, 0, Math.PI * 2); this.ctx.fill();
+                this.ctx.beginPath(); this.ctx.moveTo(200, 168); this.ctx.lineTo(194, 175); this.ctx.lineTo(206, 175); this.ctx.closePath(); this.ctx.fill();
+                return;
+            }
+            if (this.burstAnimationActive) {
+                this.ctx.fillStyle = '#ff8f00'; this.ctx.font = 'bold 36px Poppins'; this.ctx.textAlign = 'center'; this.ctx.fillText('💥 POP!', 200, 130);
+                return;
+            }
+            this.ctx.save();
+            if (this.radius > 60) { const shake = (Math.random() - 0.5) * 4; this.ctx.translate(shake, shake); }
+            this.ctx.beginPath(); this.ctx.ellipse(200, 110, this.radius, this.radius * 1.25, 0, 0, Math.PI * 2);
+            this.ctx.fillStyle = this.balloonColor; this.ctx.fill(); this.ctx.strokeStyle = '#fff'; this.ctx.lineWidth = 1; this.ctx.stroke();
+            const tieY = 110 + this.radius * 1.25; this.ctx.beginPath(); this.ctx.moveTo(200, tieY); this.ctx.lineTo(192, tieY + 8); this.ctx.lineTo(208, tieY + 8); this.ctx.closePath(); this.ctx.fillStyle = this.balloonColor; this.ctx.fill();
+            this.ctx.beginPath(); this.ctx.moveTo(200, tieY + 8); this.ctx.bezierCurveTo(195, tieY + 30, 205, tieY + 50, 200, 220); this.ctx.strokeStyle = '#aaa'; this.ctx.lineWidth = 1.5; this.ctx.stroke();
+            this.ctx.restore();
+        }
+        resetUI() {
+            this.gameActive = false; this.burstAnimationActive = false; this.balloonBtn.disabled = false; this.betAmountInput.disabled = false;
+            this.balloonBtn.className = 'bet'; this.balloonBtn.textContent = 'बैलून फुलाएं'; this.multDisplay.textContent = '1.00x'; this.multDisplay.style.color = '#ffc107';
+            this.drawBalloon();
+        }
+    }
+
+    window.AviatorGame = AviatorGame;
+    window.ColorPredictionGame = ColorPredictionGame;
+    window.DragonTigerGame = DragonTigerGame;
+    window.BottleAlignGame = BottleAlignGame;
+    window.MatkaGame = MatkaGame;
+    window.MinesGame = MinesGame;
+    window.CoinTossGame = CoinTossGame;
+    window.RouletteGame = RouletteGame;
+    window.SevenUpDownGame = SevenUpDownGame;
+    window.PlinkoGame = PlinkoGame;
+    window.SlotsGame = SlotsGame;
+    window.TowerGame = TowerGame;
+    window.LuckySpinnerGame = LuckySpinnerGame;
+    window.BalloonBurstGame = BalloonBurstGame;
+    </script>
+</body>
+</html>
